@@ -29,20 +29,16 @@ export default function TransferPage() {
   const {
     locale,
     hideBalances,
-    recipientAccounts,
     activeAccount,
     transactions,
-    beneficiaries,
     createTransfer,
     notify,
   } = useBestCash();
 
-  const [selectedPresetAccount, setSelectedPresetAccount] = useState("");
   const [beneficiary, setBeneficiary] = useState("");
   const [iban, setIban] = useState("");
   const [amount, setAmount] = useState("");
   const [reference, setReference] = useState("");
-  const [saveBeneficiary, setSaveBeneficiary] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -74,7 +70,6 @@ export default function TransferPage() {
       setIban((prev) => prev || parsed.iban);
       setAmount((prev) => prev || parsed.amount);
       setReference((prev) => prev || parsed.reference);
-      setSaveBeneficiary(parsed.saveBeneficiary);
     } catch {
       setPendingOtp(null);
     }
@@ -100,31 +95,8 @@ export default function TransferPage() {
     setIban(pendingOtp.iban);
     setAmount(pendingOtp.amount);
     setReference(pendingOtp.reference);
-    setSaveBeneficiary(pendingOtp.saveBeneficiary);
     setOtpError("");
     setOtpOpen(true);
-  };
-
-  const otherAccounts = recipientAccounts;
-
-  const handleSelectAccountPreset = (value: string) => {
-    setSelectedPresetAccount(value);
-    if (!value) return;
-    if (value.startsWith("acc:")) {
-      const targetId = value.slice(4);
-      const found = otherAccounts.find((a) => a.id === targetId);
-      if (found) {
-        setBeneficiary(found.fullName);
-        setIban(found.iban);
-      }
-    } else if (value.startsWith("ben:")) {
-      const targetId = value.slice(4);
-      const found = beneficiaries.find((b) => b.id === targetId);
-      if (found) {
-        setBeneficiary(found.name);
-        setIban(found.iban);
-      }
-    }
   };
 
   const pendingOutgoing = transactions
@@ -167,7 +139,7 @@ export default function TransferPage() {
         iban: iban.trim(),
         amount,
         reference: reference.trim(),
-        saveBeneficiary,
+        saveBeneficiary: false,
         expiresAt: Date.now() + Number(data.expiresInSeconds || 900) * 1000,
       };
       setPendingOtp(draft);
@@ -229,7 +201,7 @@ export default function TransferPage() {
       iban: iban.trim(),
       amount: numericAmount,
       reference: reference.trim() || `VIR-${Date.now().toString().slice(-5)}`,
-      saveBeneficiary,
+      saveBeneficiary: false,
       otpCode: otpCode.trim(),
     });
 
@@ -237,7 +209,6 @@ export default function TransferPage() {
       setOtpOpen(false);
       clearPendingOtp();
       setSuccess(true);
-      setSelectedPresetAccount("");
       setBeneficiary("");
       setIban("");
       setAmount("");
@@ -256,7 +227,7 @@ export default function TransferPage() {
             Transfert d&apos;argent
           </h1>
           <p className="text-sm text-[#575C63] mt-1">
-            Sélectionnez un bénéficiaire enregistré ou saisissez un nouvel IBAN avec validation sécurisée OTP.
+            Saisissez manuellement les informations du bénéficiaire et confirmez votre virement avec validation sécurisée OTP.
           </p>
         </div>
 
@@ -334,39 +305,6 @@ export default function TransferPage() {
             )}
 
             <div>
-              <label htmlFor="tx-account-select" className="block text-sm font-bold text-[#141619] mb-1.5">
-                Sélectionner un compte destinataire{" "}
-                <span className="text-xs font-medium text-[#575C63]">(optionnel)</span>
-              </label>
-              <select
-                id="tx-account-select"
-                value={selectedPresetAccount}
-                onChange={(e) => handleSelectAccountPreset(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-[#F8F8F6] focus:bg-white px-3.5 py-2.5 text-sm text-[#141619] cursor-pointer"
-              >
-                <option value="">— Saisie manuelle d&apos;un bénéficiaire —</option>
-                {otherAccounts.length > 0 && (
-                  <optgroup label="Comptes BestCash">
-                    {otherAccounts.map((acc) => (
-                      <option key={acc.id} value={`acc:${acc.id}`}>
-                        {acc.fullName} ({acc.accountNumber})
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-                {beneficiaries.length > 0 && (
-                  <optgroup label="Bénéficiaires enregistrés">
-                    {beneficiaries.map((ben) => (
-                      <option key={ben.id} value={`ben:${ben.id}`}>
-                        {ben.name} — {ben.iban.slice(0, 19)}…
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-              </select>
-            </div>
-
-            <div>
               <label htmlFor="tx-beneficiary" className="block text-sm font-bold text-[#141619] mb-1.5">
                 Nom du bénéficiaire <span className="text-red-600">*</span>
               </label>
@@ -429,16 +367,6 @@ export default function TransferPage() {
                 />
               </div>
             </div>
-
-            <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#575C63] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={saveBeneficiary}
-                onChange={(e) => setSaveBeneficiary(e.target.checked)}
-                className="rounded border-slate-300 accent-[#B4340F] w-4 h-4"
-              />
-              Enregistrer ce bénéficiaire dans mon carnet
-            </label>
 
             <div className="pt-2 flex flex-wrap items-center justify-end gap-2.5">
               {pendingOtp && (
