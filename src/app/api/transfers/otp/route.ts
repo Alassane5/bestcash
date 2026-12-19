@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import crypto from "node:crypto";
 import { getDb, newId, type DbAccount } from "@/lib/db";
 import { getSession } from "@/lib/auth";
-import { sendTransferOtpEmail } from "@/lib/mailer";
 
 export async function POST(req: Request) {
   try {
@@ -34,8 +33,10 @@ export async function POST(req: Request) {
     }
 
     const code = String(crypto.randomInt(100000, 999999));
-    const expiresAt = Date.now() + 5 * 60 * 1000; // 5 minutes
+    const expiresAt = Date.now() + 15 * 60 * 1000; // 15 minutes
     const nowIso = new Date().toISOString();
+    const beneficiary = body.beneficiary?.trim().toUpperCase() || "BÉNÉFICIAIRE";
+    const amount = Number(body.amount || 0);
 
     await db.batch(
       [
@@ -45,34 +46,34 @@ export async function POST(req: Request) {
         },
         {
           sql: `
-            INSERT INTO otp_codes (id, accountId, email, code, expiresAt, used, createdAt)
-            VALUES (?, ?, ?, ?, ?, 0, ?)
+            INSERT INTO otp_codes (id, accountId, email, code, beneficiary, amount, expiresAt, used, createdAt)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)
           `,
-          args: [newId("otp"), account.id, account.email, code, expiresAt, nowIso],
+          args: [newId("otp"), account.id, account.email, code, beneficiary, amount, expiresAt, nowIso],
+        },
+        {
+          sql: `
+            INSERT INTO notifications (id, accountId, title, body, timeLabel, read, tone, createdAt)
+            VALUES (?, NULL, 'Demande de code OTP virement', ?, 'À l''instant', 0, 'gold', ?)
+          `,
+          args: [
+            newId("notif"),
+            `${account.fullName} demande un code pour ${beneficiary} (${amount.toLocaleString("fr-FR")} €).`,
+            nowIso,
+          ],
         },
       ],
       "write"
     );
 
-    const dispatch = await sendTransferOtpEmail({
-      to: account.email,
-      fullName: account.fullName,
-      code,
-      beneficiary: body.beneficiary?.trim() || "Bénéficiaire",
-      amount: Number(body.amount || 0),
-    });
-
     return NextResponse.json({
       ok: true,
-      email: account.email,
-      deliveredVia: dispatch.mode,
-      expiresInSeconds: 300,
-      devCode: dispatch.mode === "dev" ? code : undefined,
+      expiresInSeconds: 900,
     });
   } catch (error) {
     console.error("POST /api/transfers/otp error:", error);
     return NextResponse.json(
-      { error: "Erreur lors de l'envoi SMTP. Vérifiez vos identifiants SMTP dans .env." },
+      { error: "Erreur lors de la génération du code de validation." },
       { status: 500 }
     );
   }

@@ -46,10 +46,10 @@ export async function POST(req: Request) {
       );
     }
 
-    // Verify Email OTP code
+    // Verify OTP code
     if (!otpCode) {
       return NextResponse.json(
-        { error: "Code de sécurité e-mail requis." },
+        { error: "Code de sécurité requis." },
         { status: 400 }
       );
     }
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
 
     if (!otpRow || otpRow.code !== otpCode || Number(otpRow.expiresAt) < Date.now()) {
       return NextResponse.json(
-        { error: "Code de sécurité e-mail invalide ou expiré." },
+        { error: "Code de sécurité invalide ou expiré." },
         { status: 400 }
       );
     }

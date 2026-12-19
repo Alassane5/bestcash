@@ -94,6 +94,19 @@ export interface SupportMessageItem {
   createdAt: string;
 }
 
+export interface OtpCodeItem {
+  id: string;
+  accountId: string;
+  fullName: string;
+  accountNumber: string;
+  code: string;
+  beneficiary?: string;
+  amount?: number;
+  expiresAt: number;
+  used: boolean;
+  createdAt: string;
+}
+
 export interface SessionInfo {
   accountId: string;
   role: "CLIENT" | "ADMIN";
@@ -121,6 +134,7 @@ interface BestCashContextValue {
   auditLogs: AuditLogEntry[];
   beneficiaries: Beneficiary[];
   supportMessages: SupportMessageItem[];
+  otpCodes: OtpCodeItem[];
   notifications: AppNotification[];
   unreadNotifications: number;
   markAllNotificationsRead: () => Promise<void>;
@@ -209,6 +223,7 @@ export function BestCashProvider({ children }: { children: React.ReactNode }) {
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
   const [beneficiaries, setBeneficiaries] = useState<Beneficiary[]>([]);
   const [supportMessages, setSupportMessages] = useState<SupportMessageItem[]>([]);
+  const [otpCodes, setOtpCodes] = useState<OtpCodeItem[]>([]);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [announcement, setAnnouncement] = useState<string>("");
@@ -253,6 +268,7 @@ export function BestCashProvider({ children }: { children: React.ReactNode }) {
       if (Array.isArray(data.notifications)) setNotifications(data.notifications);
       if (Array.isArray(data.auditLogs)) setAuditLogs(data.auditLogs);
       if (Array.isArray(data.supportMessages)) setSupportMessages(data.supportMessages);
+      if (Array.isArray(data.otpCodes)) setOtpCodes(data.otpCodes);
     } catch (err) {
       console.error("Failed to bootstrap BestCash data:", err);
     } finally {
@@ -571,6 +587,7 @@ export function BestCashProvider({ children }: { children: React.ReactNode }) {
         auditLogs,
         beneficiaries,
         supportMessages,
+        otpCodes,
         notifications,
         unreadNotifications,
         markAllNotificationsRead,

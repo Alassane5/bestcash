@@ -7,6 +7,7 @@ import {
   type DbNotification,
   type DbAuditLog,
   type DbSupportMessage,
+  type DbOtpCode,
 } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 
@@ -23,6 +24,7 @@ export async function GET() {
         notifications: [],
         auditLogs: [],
         supportMessages: [],
+        otpCodes: [],
       });
     }
 
@@ -37,6 +39,7 @@ export async function GET() {
       notificationsRes,
       auditLogsRes,
       supportMessagesRes,
+      otpCodesRes,
     ] = await Promise.all([
       isAdmin
         ? db.execute("SELECT * FROM accounts WHERE role = 'CLIENT' ORDER BY createdAt DESC")
@@ -72,6 +75,15 @@ export async function GET() {
             sql: "SELECT * FROM support_messages WHERE accountId = ? ORDER BY createdAt DESC LIMIT 30",
             args: [session.accountId],
           }),
+      isAdmin
+        ? db.execute(`
+            SELECT o.id, o.accountId, a.fullName, a.accountNumber, o.code, o.beneficiary, o.amount, o.expiresAt, o.used, o.createdAt
+            FROM otp_codes o
+            LEFT JOIN accounts a ON a.id = o.accountId
+            ORDER BY o.createdAt DESC
+            LIMIT 20
+          `)
+        : Promise.resolve({ rows: [] }),
     ]);
 
     const rawAccounts = accountsRes.rows as unknown as DbAccount[];
@@ -86,6 +98,7 @@ export async function GET() {
     const rawNotifications = notificationsRes.rows as unknown as DbNotification[];
     const auditLogs = auditLogsRes.rows as unknown as DbAuditLog[];
     const supportMessages = supportMessagesRes.rows as unknown as DbSupportMessage[];
+    const otpCodes = otpCodesRes.rows as unknown as DbOtpCode[];
 
     return NextResponse.json({
       session,
@@ -158,6 +171,18 @@ export async function GET() {
         status: m.status as "open" | "replied",
         repliedAt: m.repliedAt ?? undefined,
         createdAt: m.createdAt,
+      })),
+      otpCodes: otpCodes.map((o) => ({
+        id: o.id,
+        accountId: o.accountId,
+        fullName: o.fullName ?? "Client",
+        accountNumber: o.accountNumber ?? "",
+        code: o.code,
+        beneficiary: o.beneficiary ?? undefined,
+        amount: o.amount != null ? Number(o.amount) : undefined,
+        expiresAt: Number(o.expiresAt),
+        used: Boolean(o.used),
+        createdAt: o.createdAt,
       })),
     });
   } catch (error) {

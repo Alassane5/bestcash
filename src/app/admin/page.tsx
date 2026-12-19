@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -24,6 +24,9 @@ import {
   History,
   Calendar,
   ArrowRight,
+  KeyRound,
+  Copy,
+  RefreshCw,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { BalanceChart } from "@/components/BalanceChart";
@@ -46,10 +49,12 @@ export default function AdminDashboardPage() {
     setActiveAccountId,
     transactions,
     auditLogs,
+    otpCodes,
     adjustBalance,
     updateTransactionStatus,
     toggleAccountStatus,
     getBalanceSeries,
+    refresh,
     notify,
   } = useBestCash();
 
@@ -65,6 +70,36 @@ export default function AdminDashboardPage() {
 
   // Directory search
   const [clientQuery, setClientQuery] = useState("");
+  const [copiedOtpId, setCopiedOtpId] = useState<string | null>(null);
+  const [refreshingOtps, setRefreshingOtps] = useState(false);
+  const [nowMs, setNowMs] = useState<number>(0);
+
+  useEffect(() => {
+    setNowMs(Date.now());
+    const timer = setInterval(() => setNowMs(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const activeOtpCount = otpCodes.filter(
+    (o) => !o.used && (nowMs === 0 || o.expiresAt > nowMs)
+  ).length;
+
+  const handleCopyOtp = async (id: string, code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedOtpId(id);
+      notify(`Code OTP ${code} copié dans le presse-papiers.`, "success");
+      setTimeout(() => setCopiedOtpId((prev) => (prev === id ? null : prev)), 2000);
+    } catch {
+      notify("Impossible de copier le code.", "error");
+    }
+  };
+
+  const handleRefreshOtps = async () => {
+    setRefreshingOtps(true);
+    await refresh();
+    setRefreshingOtps(false);
+  };
 
   // Executive KPIs
   const totalAum = accounts.reduce((sum, acc) => sum + acc.balance, 0);
@@ -191,6 +226,131 @@ export default function AdminDashboardPage() {
             <p className="text-[11px] text-[#575C63] mt-1">Opérations exécutées</p>
           </div>
         </div>
+
+        {/* Admin OTP Transfer Codes Panel */}
+        <section className="card-fintech rounded-2xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#E2E2DD] flex flex-wrap items-center justify-between gap-3 bg-[#FAF9F6]">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-[#141619] text-[#DEC073] flex items-center justify-center shrink-0">
+                <KeyRound className="w-4.5 h-4.5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-sm font-extrabold text-[#141619]">
+                    Codes de validation virement (OTP)
+                  </h2>
+                  {activeOtpCount > 0 && (
+                    <span className="inline-flex items-center rounded-full bg-[#B4340F] text-white text-[11px] font-bold px-2 py-0.5">
+                      {activeOtpCount} actif{activeOtpCount > 1 ? "s" : ""}
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-[#575C63]">
+                  Codes générés par les clients à transmettre manuellement pour confirmer leurs virements.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleRefreshOtps}
+              disabled={refreshingOtps}
+              className="rounded-lg border border-[#D4D4CE] bg-white hover:bg-[#F6F6F4] text-[#141619] text-xs font-semibold px-3 py-1.5 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${refreshingOtps ? "animate-spin" : ""}`} />
+              Actualiser
+            </button>
+          </div>
+
+          <div className="p-4 sm:p-5">
+            {otpCodes.length === 0 ? (
+              <p className="text-xs text-[#575C63] text-center py-4">
+                Aucun code de validation demandé pour le moment. Lorsqu&apos;un client initie un virement, son code apparaîtra ici.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                {otpCodes.slice(0, 6).map((otp) => {
+                  const isExpired = !otp.used && nowMs > 0 && otp.expiresAt <= nowMs;
+                  const isActive = !otp.used && !isExpired;
+                  const minsLeft =
+                    nowMs > 0 ? Math.max(1, Math.ceil((otp.expiresAt - nowMs) / 60000)) : 15;
+                  return (
+                    <div
+                      key={otp.id}
+                      className={`rounded-xl border p-4 flex flex-col justify-between gap-3 transition-colors ${
+                        isActive
+                          ? "border-[#B8923A] bg-amber-50/40"
+                          : "border-[#E2E2DD] bg-white opacity-75"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-xs font-extrabold text-[#141619] truncate">
+                            {otp.fullName}
+                          </p>
+                          <p className="text-[11px] font-mono text-[#575C63] truncate">
+                            {otp.accountNumber}
+                          </p>
+                        </div>
+                        <span
+                          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                            isActive
+                              ? "bg-emerald-100 text-emerald-800"
+                              : otp.used
+                              ? "bg-slate-100 text-slate-600"
+                              : "bg-red-100 text-red-700"
+                          }`}
+                        >
+                          {isActive
+                            ? `Actif · ${minsLeft} min`
+                            : otp.used
+                            ? "Utilisé"
+                            : "Expiré"}
+                        </span>
+                      </div>
+
+                      {(otp.beneficiary || otp.amount != null) && (
+                        <div className="text-[11px] text-[#575C63] bg-white/80 rounded-lg border border-[#E2E2DD] px-2.5 py-1.5 flex items-center justify-between gap-2">
+                          <span className="truncate font-medium text-[#141619]">
+                            {otp.beneficiary || "Virement"}
+                          </span>
+                          {otp.amount != null && (
+                            <span className="font-mono font-bold text-[#B4340F] shrink-0">
+                              {formatCurrency(otp.amount, locale)}
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <span className="font-mono text-xl font-extrabold tracking-[0.25em] text-[#141619]">
+                          {otp.code}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyOtp(otp.id, otp.code)}
+                          className="rounded-lg bg-[#141619] hover:bg-[#2A2E33] text-white text-xs font-semibold px-3 py-1.5 inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          {copiedOtpId === otp.id ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-[#DEC073]" />
+                              Copié
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3.5 h-3.5" />
+                              Copier
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
 
         {/* Main 12-Col Spacious Cockpit: Balance Management (7) + Validation Queue (5) */}
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">

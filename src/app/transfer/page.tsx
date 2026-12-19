@@ -8,7 +8,7 @@ import {
   AlertCircle,
   CheckCircle2,
   ArrowRight,
-  Mail,
+  KeyRound,
   RefreshCw,
   X,
 } from "lucide-react";
@@ -38,13 +38,11 @@ export default function TransferPage() {
   const [success, setSuccess] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
-  // Email OTP 2-step confirmation modal
+  // Admin-issued OTP 2-step confirmation modal
   const [otpOpen, setOtpOpen] = useState(false);
   const [otpCode, setOtpCode] = useState("");
   const [otpError, setOtpError] = useState("");
   const [otpSending, setOtpSending] = useState(false);
-  const [otpTargetEmail, setOtpTargetEmail] = useState("");
-  const [devOtpPreview, setDevOtpPreview] = useState<string | null>(null);
 
   const otherAccounts = recipientAccounts;
 
@@ -84,7 +82,7 @@ export default function TransferPage() {
   const maskMoney = (v: number) =>
     hideBalances ? "••• •••,•• €" : formatCurrency(v, locale);
 
-  const dispatchEmailOtp = async () => {
+  const requestTransferOtp = async () => {
     setOtpSending(true);
     setOtpError("");
     try {
@@ -99,15 +97,13 @@ export default function TransferPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Impossible d'envoyer le code par e-mail.");
+        setError(data.error || "Impossible de générer le code de validation.");
         return false;
       }
-      setOtpTargetEmail(data.email || activeAccount.email);
-      setDevOtpPreview(data.devCode ?? null);
-      notify(`Code de sécurité envoyé à ${data.email || activeAccount.email}.`, "info");
+      notify("Demande de code transmise à votre conseiller BestCash.", "info");
       return true;
     } catch {
-      setError("Erreur réseau lors de l'envoi du code par e-mail.");
+      setError("Erreur réseau lors de la demande de code de validation.");
       return false;
     } finally {
       setOtpSending(false);
@@ -139,7 +135,7 @@ export default function TransferPage() {
 
     setOtpCode("");
     setOtpError("");
-    const sent = await dispatchEmailOtp();
+    const sent = await requestTransferOtp();
     if (sent) setOtpOpen(true);
   };
 
@@ -147,7 +143,7 @@ export default function TransferPage() {
     e.preventDefault();
     setOtpError("");
     if (!/^\d{6}$/.test(otpCode.trim())) {
-      setOtpError("Veuillez saisir le code de sécurité à 6 chiffres reçu par e-mail.");
+      setOtpError("Veuillez saisir le code de sécurité à 6 chiffres fourni par votre conseiller.");
       return;
     }
 
@@ -168,10 +164,9 @@ export default function TransferPage() {
       setIban("");
       setAmount("");
       setReference("");
-      setDevOtpPreview(null);
       formRef.current?.reset();
     } else {
-      setOtpError(res.error || "Code de sécurité e-mail invalide ou expiré.");
+      setOtpError(res.error || "Code de sécurité invalide ou expiré.");
     }
   };
 
@@ -332,7 +327,7 @@ export default function TransferPage() {
                 className="bg-orange-cta text-white font-extrabold text-sm px-6 py-3 rounded-xl shadow-md shadow-[#B4340F]/25 inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <Send className="w-4 h-4" />
-                {otpSending ? "Envoi du code par e-mail..." : "Recevoir le code par e-mail"}
+                {otpSending ? "Génération du code..." : "Demander le code de validation"}
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -379,7 +374,7 @@ export default function TransferPage() {
             <div className="rounded-xl bg-white/6 border border-white/10 p-3.5 text-xs text-slate-300 flex items-start gap-2.5">
               <ShieldCheck className="w-4 h-4 text-[#DEC073] shrink-0 mt-0.5" />
               <span>
-                Validation forte par code de sécurité 6 chiffres envoyé par e-mail + contrôle conformité BestCash.
+                Validation forte par code de sécurité 6 chiffres transmis par votre conseiller BestCash + contrôle conformité.
               </span>
             </div>
           </aside>
@@ -404,9 +399,9 @@ export default function TransferPage() {
           >
             <div className="bg-navy-sidebar text-white px-6 py-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Mail className="w-4.5 h-4.5 text-[#DEC073]" />
+                <KeyRound className="w-4.5 h-4.5 text-[#DEC073]" />
                 <h2 id="otp-modal-title" className="text-sm font-extrabold">
-                  Vérification par e-mail (OTP)
+                  Code de validation (OTP)
                 </h2>
               </div>
               <button
@@ -432,33 +427,27 @@ export default function TransferPage() {
                 </p>
               </div>
 
-              <div className="text-xs text-[#575C63] space-y-2">
-                <p>
-                  Un code de sécurité à 6 chiffres a été envoyé à votre adresse e-mail{" "}
-                  <strong className="text-[#141619]">{otpTargetEmail || activeAccount.email}</strong>{" "}
-                  (valable 5 minutes).
+              <div className="rounded-xl bg-amber-50/80 border border-amber-200/80 px-3.5 py-3 text-xs text-[#141619] space-y-1">
+                <p className="font-bold">Code généré pour votre conseiller BestCash</p>
+                <p className="text-[#575C63] leading-relaxed">
+                  Un code de sécurité à 6 chiffres a été transmis à votre administrateur (valable 15 minutes).
+                  Contactez votre conseiller pour obtenir ce code, puis saisissez-le ci-dessous.
                 </p>
-                {devOtpPreview && (
-                  <p className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-amber-900">
-                    Aperçu local (sans SMTP) — Code reçu par e-mail :{" "}
-                    <strong className="font-mono text-sm tracking-widest">{devOtpPreview}</strong>
-                  </p>
-                )}
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label htmlFor="otp-input" className="block text-xs font-bold text-[#141619]">
-                    Code reçu par e-mail (6 chiffres)
+                    Code de validation (6 chiffres)
                   </label>
                   <button
                     type="button"
                     disabled={otpSending}
-                    onClick={dispatchEmailOtp}
+                    onClick={requestTransferOtp}
                     className="inline-flex items-center gap-1 text-[11px] font-bold text-[#B4340F] hover:text-[#932809] cursor-pointer disabled:opacity-50"
                   >
                     <RefreshCw className={`w-3 h-3 ${otpSending ? "animate-spin" : ""}`} />
-                    Renvoyer par e-mail
+                    Générer un nouveau code
                   </button>
                 </div>
                 <input

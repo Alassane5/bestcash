@@ -94,6 +94,19 @@ export interface DbSupportMessage {
   createdAt: string;
 }
 
+export interface DbOtpCode {
+  id: string;
+  accountId: string;
+  fullName: string | null;
+  accountNumber: string | null;
+  code: string;
+  beneficiary: string | null;
+  amount: number | null;
+  expiresAt: number;
+  used: number;
+  createdAt: string;
+}
+
 const globalForDb = globalThis as unknown as {
   bestcashDb?: Client;
   bestcashDbReady?: Promise<Client>;
@@ -217,6 +230,8 @@ async function initSchema(db: Client): Promise<void> {
       accountId TEXT NOT NULL,
       email TEXT NOT NULL,
       code TEXT NOT NULL,
+      beneficiary TEXT,
+      amount REAL,
       expiresAt INTEGER NOT NULL,
       used INTEGER NOT NULL DEFAULT 0,
       createdAt TEXT NOT NULL,
@@ -235,6 +250,16 @@ async function initSchema(db: Client): Promise<void> {
   }
   if (!colNames.has("repliedAt")) {
     await db.execute("ALTER TABLE support_messages ADD COLUMN repliedAt TEXT");
+  }
+
+  // Safe migration for existing otp_codes tables
+  const otpColsResult = await db.execute("PRAGMA table_info(otp_codes)");
+  const otpColNames = new Set(otpColsResult.rows.map((c) => String(c.name)));
+  if (!otpColNames.has("beneficiary")) {
+    await db.execute("ALTER TABLE otp_codes ADD COLUMN beneficiary TEXT");
+  }
+  if (!otpColNames.has("amount")) {
+    await db.execute("ALTER TABLE otp_codes ADD COLUMN amount REAL");
   }
 }
 
