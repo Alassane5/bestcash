@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import {
   Send,
@@ -15,6 +15,15 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { useBestCash } from "@/lib/store";
 import { formatCurrency } from "@/lib/i18n";
+
+interface PendingOtpDraft {
+  beneficiary: string;
+  iban: string;
+  amount: string;
+  reference: string;
+  saveBeneficiary: boolean;
+  expiresAt: number;
+}
 
 export default function TransferPage() {
   const {
@@ -43,6 +52,58 @@ export default function TransferPage() {
   const [otpCode, setOtpCode] = useState("");
   const [otpError, setOtpError] = useState("");
   const [otpSending, setOtpSending] = useState(false);
+  const [pendingOtp, setPendingOtp] = useState<PendingOtpDraft | null>(null);
+
+  const storageKey = `bestcash_pending_otp_${activeAccount.id}`;
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (!raw) {
+        setPendingOtp(null);
+        return;
+      }
+      const parsed = JSON.parse(raw) as PendingOtpDraft;
+      if (!parsed?.expiresAt || parsed.expiresAt <= Date.now()) {
+        window.localStorage.removeItem(storageKey);
+        setPendingOtp(null);
+        return;
+      }
+      setPendingOtp(parsed);
+      setBeneficiary((prev) => prev || parsed.beneficiary);
+      setIban((prev) => prev || parsed.iban);
+      setAmount((prev) => prev || parsed.amount);
+      setReference((prev) => prev || parsed.reference);
+      setSaveBeneficiary(parsed.saveBeneficiary);
+    } catch {
+      setPendingOtp(null);
+    }
+  }, [storageKey]);
+
+  const clearPendingOtp = () => {
+    setPendingOtp(null);
+    try {
+      window.localStorage.removeItem(storageKey);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const reopenPendingOtpModal = () => {
+    if (!pendingOtp) return;
+    if (pendingOtp.expiresAt <= Date.now()) {
+      clearPendingOtp();
+      setError("Votre précédent code de validation a expiré. Veuillez en demander un nouveau.");
+      return;
+    }
+    setBeneficiary(pendingOtp.beneficiary);
+    setIban(pendingOtp.iban);
+    setAmount(pendingOtp.amount);
+    setReference(pendingOtp.reference);
+    setSaveBeneficiary(pendingOtp.saveBeneficiary);
+    setOtpError("");
+    setOtpOpen(true);
+  };
 
   const otherAccounts = recipientAccounts;
 
@@ -99,6 +160,20 @@ export default function TransferPage() {
       if (!res.ok) {
         setError(data.error || "Impossible de générer le code de validation.");
         return false;
+      }
+      const draft: PendingOtpDraft = {
+        beneficiary: beneficiary.trim(),
+        iban: iban.trim(),
+        amount,
+        reference: reference.trim(),
+        saveBeneficiary,
+        expiresAt: Date.now() + Number(data.expiresInSeconds || 900) * 1000,
+      };
+      setPendingOtp(draft);
+      try {
+        window.localStorage.setItem(storageKey, JSON.stringify(draft));
+      } catch {
+        // ignore storage errors
       }
       notify("Demande de code transmise à votre conseiller BestCash.", "info");
       return true;
@@ -158,6 +233,7 @@ export default function TransferPage() {
 
     if (res.ok) {
       setOtpOpen(false);
+      clearPendingOtp();
       setSuccess(true);
       setSelectedPresetAccount("");
       setBeneficiary("");
@@ -181,6 +257,48 @@ export default function TransferPage() {
             Sélectionnez un bénéficiaire enregistré ou saisissez un nouvel IBAN avec validation sécurisée OTP.
           </p>
         </div>
+
+        {pendingOtp && !otpOpen && (
+          <div
+            role="status"
+            className="rounded-2xl border border-[#B8923A] bg-amber-50/70 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
+          >
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#141619] text-[#DEC073] flex items-center justify-center shrink-0">
+                <KeyRound className="w-4.5 h-4.5" />
+              </div>
+              <div className="text-xs space-y-0.5">
+                <p className="font-extrabold text-[#141619] text-sm">
+                  Code de validation en attente
+                </p>
+                <p className="text-[#575C63]">
+                  Virement vers{" "}
+                  <strong className="text-[#141619]">{pendingOtp.beneficiary.toUpperCase()}</strong>{" "}
+                  ({formatCurrency(parseFloat(pendingOtp.amount.replace(",", ".")) || 0, locale)}).
+                  Dès que votre conseiller vous a communiqué le code, saisissez-le sans en générer un nouveau.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={clearPendingOtp}
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-[#575C63] hover:text-[#141619] cursor-pointer"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={reopenPendingOtpModal}
+                className="bg-[#141619] hover:bg-[#2A2E33] text-white font-extrabold text-xs px-4 py-2 rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <KeyRound className="w-3.5 h-3.5 text-[#DEC073]" />
+                Saisir mon code OTP
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <form
@@ -320,7 +438,17 @@ export default function TransferPage() {
               Enregistrer ce bénéficiaire dans mon carnet
             </label>
 
-            <div className="pt-2 flex items-center justify-end">
+            <div className="pt-2 flex flex-wrap items-center justify-end gap-2.5">
+              {pendingOtp && (
+                <button
+                  type="button"
+                  onClick={reopenPendingOtpModal}
+                  className="rounded-xl border border-[#141619] bg-white hover:bg-[#F6F6F4] text-[#141619] font-extrabold text-sm px-5 py-3 inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <KeyRound className="w-4 h-4 text-[#B8923A]" />
+                  J&apos;ai déjà mon code
+                </button>
+              )}
               <button
                 type="submit"
                 disabled={otpSending}
