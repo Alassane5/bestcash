@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -14,19 +14,137 @@ import {
   Send,
   RotateCcw,
   ChevronRight,
+  KeyRound,
+  AlertCircle,
+  RefreshCw,
+  X,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { TransactionDetailDrawer } from "@/components/TransactionDetailDrawer";
 import { useBestCash, type Transaction } from "@/lib/store";
 import { formatCurrency, t } from "@/lib/i18n";
 
+interface PendingOtpDraft {
+  beneficiary: string;
+  iban: string;
+  amount: string;
+  reference: string;
+  saveBeneficiary: boolean;
+  expiresAt: number;
+}
+
 export default function ClientTransfersHistoryPage() {
-  const { locale, hideBalances, activeAccount, transactions, notify } = useBestCash();
+  const { locale, hideBalances, activeAccount, transactions, createTransfer, notify } =
+    useBestCash();
 
   const [query, setQuery] = useState("");
   const [directionFilter, setDirectionFilter] = useState<"all" | "out" | "in" | "other">("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved" | "rejected">("all");
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
+
+  // Pending OTP transfer stored in localStorage
+  const [pendingOtp, setPendingOtp] = useState<PendingOtpDraft | null>(null);
+  const [otpOpen, setOtpOpen] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpError, setOtpError] = useState("");
+  const [otpSending, setOtpSending] = useState(false);
+
+  const storageKey = `bestcash_pending_otp_${activeAccount.id}`;
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (!raw) {
+        setPendingOtp(null);
+        return;
+      }
+      const parsed = JSON.parse(raw) as PendingOtpDraft;
+      if (!parsed?.expiresAt || parsed.expiresAt <= Date.now()) {
+        window.localStorage.removeItem(storageKey);
+        setPendingOtp(null);
+        return;
+      }
+      setPendingOtp(parsed);
+    } catch {
+      setPendingOtp(null);
+    }
+  }, [storageKey]);
+
+  const clearPendingOtp = () => {
+    setPendingOtp(null);
+    setOtpOpen(false);
+    try {
+      window.localStorage.removeItem(storageKey);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const regenerateOtpForDraft = async () => {
+    if (!pendingOtp) return;
+    setOtpSending(true);
+    setOtpError("");
+    try {
+      const numericAmount = parseFloat(pendingOtp.amount.replace(",", ".")) || 0;
+      const res = await fetch("/api/transfers/otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          accountId: activeAccount.id,
+          beneficiary: pendingOtp.beneficiary,
+          amount: numericAmount,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setOtpError(data.error || "Impossible de générer un nouveau code.");
+        return;
+      }
+      const updated: PendingOtpDraft = {
+        ...pendingOtp,
+        expiresAt: Date.now() + Number(data.expiresInSeconds || 900) * 1000,
+      };
+      setPendingOtp(updated);
+      try {
+        window.localStorage.setItem(storageKey, JSON.stringify(updated));
+      } catch {
+        // ignore storage errors
+      }
+      notify("Nouveau code de validation transmis à votre conseiller BestCash.", "info");
+    } catch {
+      setOtpError("Erreur réseau lors de la demande d'un nouveau code.");
+    } finally {
+      setOtpSending(false);
+    }
+  };
+
+  const handleConfirmPendingOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pendingOtp) return;
+    setOtpError("");
+
+    if (!/^\d{6}$/.test(otpCode.trim())) {
+      setOtpError("Veuillez saisir le code de sécurité à 6 chiffres fourni par votre conseiller.");
+      return;
+    }
+
+    const numericAmount = parseFloat(pendingOtp.amount.replace(",", ".")) || 0;
+    const res = await createTransfer({
+      beneficiary: pendingOtp.beneficiary,
+      iban: pendingOtp.iban,
+      amount: numericAmount,
+      reference: pendingOtp.reference || `VIR-${Date.now().toString().slice(-5)}`,
+      saveBeneficiary: pendingOtp.saveBeneficiary,
+      otpCode: otpCode.trim(),
+    });
+
+    if (res.ok) {
+      setOtpCode("");
+      clearPendingOtp();
+    } else {
+      setOtpError(res.error || "Code de sécurité invalide ou expiré.");
+    }
+  };
 
   const clientTxs = useMemo(
     () => transactions.filter((tx) => tx.accountId === activeAccount.id),
@@ -239,7 +357,68 @@ export default function ClientTransfersHistoryPage() {
             </div>
           </div>
 
-          {filtered.length === 0 ? (
+          {pendingOtp && (
+            <div className="px-6 py-4 bg-amber-50/70 border-b border-[#B8923A]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#141619] text-[#DEC073] flex items-center justify-center shrink-0">
+                  <KeyRound className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-extrabold text-[#141619] truncate">
+                    {pendingOtp.beneficiary.toUpperCase()}
+                  </p>
+                  <p className="text-xs text-[#575C63] mt-0.5">
+                    Virement sortant · En attente du code OTP de votre conseiller
+                    {pendingOtp.reference ? (
+                      <>
+                        {" "}
+                        · <span className="font-mono text-[11px]">{pendingOtp.reference}</span>
+                      </>
+                    ) : null}
+                  </p>
+                  <p className="text-[11px] font-mono text-slate-500 truncate mt-0.5">
+                    {pendingOtp.iban}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 shrink-0">
+                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                  <KeyRound className="w-3 h-3" />
+                  Code OTP requis
+                </span>
+
+                <span className="font-mono text-sm sm:text-base font-extrabold text-red-600">
+                  {maskMoney(-(parseFloat(pendingOtp.amount.replace(",", ".")) || 0), true)}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOtpCode("");
+                    setOtpError("");
+                    setOtpOpen(true);
+                  }}
+                  className="bg-[#141619] hover:bg-[#2A2E33] text-white font-extrabold text-xs px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <KeyRound className="w-3.5 h-3.5 text-[#DEC073]" />
+                  Saisir le code
+                </button>
+
+                <button
+                  type="button"
+                  onClick={clearPendingOtp}
+                  title="Supprimer ce brouillon"
+                  aria-label="Annuler ce virement en attente de code"
+                  className="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-[#575C63] px-2.5 py-2 text-xs font-bold cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {filtered.length === 0 && !pendingOtp ? (
             <div className="py-12 px-6 text-center space-y-2">
               <p className="text-sm font-bold text-[#141619]">
                 Aucune opération trouvée.
@@ -342,6 +521,115 @@ export default function ClientTransfersHistoryPage() {
       </div>
 
       <TransactionDetailDrawer transaction={selectedTx} onClose={() => setSelectedTx(null)} />
+
+      {/* OTP Confirmation Modal directly in History */}
+      {otpOpen && pendingOtp && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="history-otp-modal-title"
+        >
+          <div
+            className="fixed inset-0 bg-[#0E1012]/70 backdrop-blur-xs"
+            onClick={() => setOtpOpen(false)}
+          />
+          <form
+            onSubmit={handleConfirmPendingOtp}
+            className="relative z-10 w-full max-w-md rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden"
+          >
+            <div className="bg-navy-sidebar text-white px-6 py-4 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <KeyRound className="w-4.5 h-4.5 text-[#DEC073]" />
+                <h2 id="history-otp-modal-title" className="text-sm font-extrabold">
+                  Valider votre virement (Code OTP)
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOtpOpen(false)}
+                aria-label="Fermer"
+                className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-4">
+              <div className="rounded-xl bg-[#F8F8F6] border border-slate-200 p-3.5 text-xs space-y-1">
+                <p className="text-[#575C63]">
+                  Bénéficiaire :{" "}
+                  <strong className="text-[#141619]">{pendingOtp.beneficiary.toUpperCase()}</strong>
+                </p>
+                <p className="text-[#575C63]">
+                  Montant :{" "}
+                  <strong className="font-mono text-[#B4340F]">
+                    {formatCurrency(parseFloat(pendingOtp.amount.replace(",", ".")) || 0, locale)}
+                  </strong>
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-amber-50/80 border border-amber-200/80 px-3.5 py-3 text-xs text-[#141619] space-y-1">
+                <p className="font-bold">Saisissez le code fourni par votre conseiller</p>
+                <p className="text-[#575C63] leading-relaxed">
+                  Entrez le code de sécurité à 6 chiffres communiqué par votre administrateur BestCash pour finaliser ce virement.
+                </p>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label htmlFor="history-otp-input" className="block text-xs font-bold text-[#141619]">
+                    Code de validation (6 chiffres)
+                  </label>
+                  <button
+                    type="button"
+                    disabled={otpSending}
+                    onClick={regenerateOtpForDraft}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#B4340F] hover:text-[#932809] cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw className={`w-3 h-3 ${otpSending ? "animate-spin" : ""}`} />
+                    Générer un nouveau code
+                  </button>
+                </div>
+                <input
+                  id="history-otp-input"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  required
+                  value={otpCode}
+                  onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                  placeholder="000000"
+                  className="w-full rounded-xl border border-slate-300 px-4 py-3 text-center font-mono text-xl font-extrabold tracking-[0.4em] text-[#141619]"
+                />
+                {otpError && (
+                  <p className="mt-1.5 text-xs font-semibold text-red-600 flex items-center gap-1">
+                    <AlertCircle className="w-3.5 h-3.5" />
+                    {otpError}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setOtpOpen(false)}
+                  className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-[#141619] cursor-pointer"
+                >
+                  Fermer
+                </button>
+                <button
+                  type="submit"
+                  className="bg-orange-cta text-white font-extrabold text-xs px-5 py-2.5 rounded-xl shadow-sm cursor-pointer"
+                >
+                  Confirmer le virement
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      )}
     </AppShell>
   );
 }
