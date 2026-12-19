@@ -31,12 +31,13 @@ export async function POST(req: Request) {
       );
     }
 
-    const db = getDb();
-    const exists = db
-      .prepare("SELECT id FROM accounts WHERE lower(username) = lower(?) OR lower(email) = lower(?)")
-      .get(username, email);
+    const db = await getDb();
+    const existsRes = await db.execute({
+      sql: "SELECT id FROM accounts WHERE lower(username) = lower(?) OR lower(email) = lower(?)",
+      args: [username, email],
+    });
 
-    if (exists) {
+    if (existsRes.rows.length > 0) {
       return NextResponse.json(
         { error: "Un compte existe déjà avec cet identifiant ou cette adresse e-mail." },
         { status: 409 }
@@ -57,46 +58,55 @@ export async function POST(req: Request) {
     const nowIso = new Date().toISOString();
     const nowLabel = formatFrenchDateTime();
 
-    db.exec("BEGIN");
-    try {
-      db.prepare(`
-        INSERT INTO accounts (
-          id, role, fullName, username, email, passwordHash, pinHash, phone, nationality, birthDate,
-          accountNumber, iban, bic, cardLast4, cardExpiry, cardCvv, balance, status,
-          cardFrozen, contactless, international, createdAt
-        ) VALUES (?, 'CLIENT', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'BSCHFRPPXXX', ?, '12/29', ?, 0, 'active', 0, 1, 1, ?)
-      `).run(
-        id,
-        fullName.toUpperCase(),
-        username,
-        email,
-        hashSecret(password),
-        hashSecret("1234"),
-        phone,
-        nationality,
-        birthDate,
-        accountNumber,
-        iban,
-        cardLast4,
-        cardCvv,
-        nowIso
-      );
-
-      db.prepare(`
-        INSERT INTO audit_logs (id, timestamp, actor, action, details, severity, createdAt)
-        VALUES (?, ?, 'Admin Principal', 'Création de compte', ?, 'success', ?)
-      `).run(newId("aud"), nowLabel, `${fullName.toUpperCase()} (@${username}) — ${accountNumber}`, nowIso);
-
-      db.prepare(`
-        INSERT INTO notifications (id, accountId, title, body, timeLabel, read, tone, createdAt)
-        VALUES (?, ?, 'Nouveau compte client créé', ?, 'À l''instant', 0, 'success', ?)
-      `).run(newId("notif"), id, `${fullName.toUpperCase()} (${accountNumber})`, nowIso);
-
-      db.exec("COMMIT");
-    } catch (err) {
-      db.exec("ROLLBACK");
-      throw err;
-    }
+    await db.batch(
+      [
+        {
+          sql: `
+            INSERT INTO accounts (
+              id, role, fullName, username, email, passwordHash, pinHash, phone, nationality, birthDate,
+              accountNumber, iban, bic, cardLast4, cardExpiry, cardCvv, balance, status,
+              cardFrozen, contactless, international, createdAt
+            ) VALUES (?, 'CLIENT', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'BSCHFRPPXXX', ?, '12/29', ?, 0, 'active', 0, 1, 1, ?)
+          `,
+          args: [
+            id,
+            fullName.toUpperCase(),
+            username,
+            email,
+            hashSecret(password),
+            hashSecret("1234"),
+            phone,
+            nationality,
+            birthDate,
+            accountNumber,
+            iban,
+            cardLast4,
+            cardCvv,
+            nowIso,
+          ],
+        },
+        {
+          sql: `
+            INSERT INTO audit_logs (id, timestamp, actor, action, details, severity, createdAt)
+            VALUES (?, ?, 'Admin Principal', 'Création de compte', ?, 'success', ?)
+          `,
+          args: [
+            newId("aud"),
+            nowLabel,
+            `${fullName.toUpperCase()} (@${username}) — ${accountNumber}`,
+            nowIso,
+          ],
+        },
+        {
+          sql: `
+            INSERT INTO notifications (id, accountId, title, body, timeLabel, read, tone, createdAt)
+            VALUES (?, ?, 'Nouveau compte client créé', ?, 'À l''instant', 0, 'success', ?)
+          `,
+          args: [newId("notif"), id, `${fullName.toUpperCase()} (${accountNumber})`, nowIso],
+        },
+      ],
+      "write"
+    );
 
     // Fire welcome email (non-blocking)
     sendWelcomeAccountEmail({

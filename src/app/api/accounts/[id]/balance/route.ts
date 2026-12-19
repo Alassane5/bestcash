@@ -24,72 +24,80 @@ export async function POST(
       return NextResponse.json({ error: "Montant ou type d'opération invalide." }, { status: 400 });
     }
 
-    const db = getDb();
-    const account = db.prepare("SELECT * FROM accounts WHERE id = ?").get(id) as
-      | DbAccount
-      | undefined;
+    const db = await getDb();
+    const accountRes = await db.execute({
+      sql: "SELECT * FROM accounts WHERE id = ?",
+      args: [id],
+    });
+    const account = accountRes.rows[0] as unknown as DbAccount | undefined;
 
     if (!account) {
       return NextResponse.json({ error: "Compte introuvable." }, { status: 404 });
     }
 
     const signed = kind === "credit" ? Math.abs(amount) : -Math.abs(amount);
-    const nextBalance = Math.max(0, account.balance + signed);
+    const nextBalance = Math.max(0, Number(account.balance) + signed);
     const nowLabel = formatFrenchDateTime();
     const nowIso = new Date().toISOString();
     const counterparty = body.note?.trim() || "BESTCASH BACK-OFFICE";
     const txId = newId("tx");
 
-    db.exec("BEGIN");
-    try {
-      db.prepare("UPDATE accounts SET balance = ? WHERE id = ?").run(nextBalance, id);
-
-      db.prepare(`
-        INSERT INTO transactions (
-          id, accountId, type, label, counterparty, counterpartyIban, category, rejectionReason,
-          dateLabel, amount, status, reference, createdAt
-        ) VALUES (?, ?, ?, ?, ?, NULL, 'Opération back-office', NULL, ?, ?, 'approved', ?, ?)
-      `).run(
-        txId,
-        id,
-        kind === "credit" ? "admin_credit" : "admin_debit",
-        kind === "credit" ? "Crédit administrateur" : "Débit administrateur",
-        counterparty,
-        nowLabel,
-        signed,
-        `ADM-${Math.floor(1000 + Math.random() * 9000)}`,
-        nowIso
-      );
-
-      db.prepare(`
-        INSERT INTO notifications (id, accountId, title, body, timeLabel, read, tone, createdAt)
-        VALUES (?, ?, ?, ?, 'À l''instant', 0, ?, ?)
-      `).run(
-        newId("notif"),
-        id,
-        kind === "credit" ? "Crédit reçu sur votre compte" : "Débit effectué",
-        `${kind === "credit" ? "+" : "-"}${Math.abs(amount).toLocaleString("fr-FR")} € · ${counterparty}`,
-        kind === "credit" ? "success" : "alert",
-        nowIso
-      );
-
-      db.prepare(`
-        INSERT INTO audit_logs (id, timestamp, actor, action, details, severity, createdAt)
-        VALUES (?, ?, 'Admin Principal', ?, ?, ?, ?)
-      `).run(
-        newId("aud"),
-        nowLabel,
-        kind === "credit" ? "Crédit manuel" : "Débit manuel",
-        `${kind === "credit" ? "+" : "-"}${Math.abs(amount).toLocaleString("fr-FR")} € sur ${account.fullName} (${counterparty})`,
-        kind === "credit" ? "success" : "warning",
-        nowIso
-      );
-
-      db.exec("COMMIT");
-    } catch (err) {
-      db.exec("ROLLBACK");
-      throw err;
-    }
+    await db.batch(
+      [
+        {
+          sql: "UPDATE accounts SET balance = ? WHERE id = ?",
+          args: [nextBalance, id],
+        },
+        {
+          sql: `
+            INSERT INTO transactions (
+              id, accountId, type, label, counterparty, counterpartyIban, category, rejectionReason,
+              dateLabel, amount, status, reference, createdAt
+            ) VALUES (?, ?, ?, ?, ?, NULL, 'Opération back-office', NULL, ?, ?, 'approved', ?, ?)
+          `,
+          args: [
+            txId,
+            id,
+            kind === "credit" ? "admin_credit" : "admin_debit",
+            kind === "credit" ? "Crédit administrateur" : "Débit administrateur",
+            counterparty,
+            nowLabel,
+            signed,
+            `ADM-${Math.floor(1000 + Math.random() * 9000)}`,
+            nowIso,
+          ],
+        },
+        {
+          sql: `
+            INSERT INTO notifications (id, accountId, title, body, timeLabel, read, tone, createdAt)
+            VALUES (?, ?, ?, ?, 'À l''instant', 0, ?, ?)
+          `,
+          args: [
+            newId("notif"),
+            id,
+            kind === "credit" ? "Crédit reçu sur votre compte" : "Débit effectué",
+            `${kind === "credit" ? "+" : "-"}${Math.abs(amount).toLocaleString("fr-FR")} € · ${counterparty}`,
+            kind === "credit" ? "success" : "alert",
+            nowIso,
+          ],
+        },
+        {
+          sql: `
+            INSERT INTO audit_logs (id, timestamp, actor, action, details, severity, createdAt)
+            VALUES (?, ?, 'Admin Principal', ?, ?, ?, ?)
+          `,
+          args: [
+            newId("aud"),
+            nowLabel,
+            kind === "credit" ? "Crédit manuel" : "Débit manuel",
+            `${kind === "credit" ? "+" : "-"}${Math.abs(amount).toLocaleString("fr-FR")} € sur ${account.fullName} (${counterparty})`,
+            kind === "credit" ? "success" : "warning",
+            nowIso,
+          ],
+        },
+      ],
+      "write"
+    );
 
     return NextResponse.json({ ok: true, balance: nextBalance, transactionId: txId });
   } catch (error) {

@@ -22,10 +22,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Compte requis." }, { status: 400 });
     }
 
-    const db = getDb();
-    const account = db.prepare("SELECT * FROM accounts WHERE id = ?").get(targetAccountId) as
-      | DbAccount
-      | undefined;
+    const db = await getDb();
+    const accountRes = await db.execute({
+      sql: "SELECT * FROM accounts WHERE id = ?",
+      args: [targetAccountId],
+    });
+    const account = accountRes.rows[0] as unknown as DbAccount | undefined;
 
     if (!account) {
       return NextResponse.json({ error: "Compte introuvable." }, { status: 404 });
@@ -35,13 +37,22 @@ export async function POST(req: Request) {
     const expiresAt = Date.now() + 5 * 60 * 1000; // 5 minutes
     const nowIso = new Date().toISOString();
 
-    // Invalidate previous unused OTP codes for this account
-    db.prepare("UPDATE otp_codes SET used = 1 WHERE accountId = ? AND used = 0").run(account.id);
-
-    db.prepare(`
-      INSERT INTO otp_codes (id, accountId, email, code, expiresAt, used, createdAt)
-      VALUES (?, ?, ?, ?, ?, 0, ?)
-    `).run(newId("otp"), account.id, account.email, code, expiresAt, nowIso);
+    await db.batch(
+      [
+        {
+          sql: "UPDATE otp_codes SET used = 1 WHERE accountId = ? AND used = 0",
+          args: [account.id],
+        },
+        {
+          sql: `
+            INSERT INTO otp_codes (id, accountId, email, code, expiresAt, used, createdAt)
+            VALUES (?, ?, ?, ?, ?, 0, ?)
+          `,
+          args: [newId("otp"), account.id, account.email, code, expiresAt, nowIso],
+        },
+      ],
+      "write"
+    );
 
     const dispatch = await sendTransferOtpEmail({
       to: account.email,

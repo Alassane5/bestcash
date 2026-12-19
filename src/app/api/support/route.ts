@@ -21,11 +21,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Message et objet requis." }, { status: 400 });
     }
 
-    const db = getDb();
-    db.prepare(`
-      INSERT INTO support_messages (id, accountId, subject, message, status, createdAt)
-      VALUES (?, ?, ?, ?, 'open', ?)
-    `).run(newId("sup"), accountId, body.subject.trim(), body.message.trim(), new Date().toISOString());
+    const db = await getDb();
+    await db.execute({
+      sql: `
+        INSERT INTO support_messages (id, accountId, subject, message, status, createdAt)
+        VALUES (?, ?, ?, ?, 'open', ?)
+      `,
+      args: [newId("sup"), accountId, body.subject.trim(), body.message.trim(), new Date().toISOString()],
+    });
 
     return NextResponse.json({ ok: true }, { status: 201 });
   } catch (error) {

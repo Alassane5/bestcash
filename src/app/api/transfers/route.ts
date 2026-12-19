@@ -29,10 +29,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Paramètres de virement invalides." }, { status: 400 });
     }
 
-    const db = getDb();
-    const account = db.prepare("SELECT * FROM accounts WHERE id = ?").get(accountId) as
-      | DbAccount
-      | undefined;
+    const db = await getDb();
+    const accountRes = await db.execute({
+      sql: "SELECT * FROM accounts WHERE id = ?",
+      args: [accountId],
+    });
+    const account = accountRes.rows[0] as unknown as DbAccount | undefined;
 
     if (!account) {
       return NextResponse.json({ error: "Compte émetteur introuvable." }, { status: 404 });
@@ -51,27 +53,27 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-    const otpRow = db
-      .prepare(
-        "SELECT id, code, expiresAt FROM otp_codes WHERE accountId = ? AND used = 0 ORDER BY createdAt DESC LIMIT 1"
-      )
-      .get(accountId) as { id: string; code: string; expiresAt: number } | undefined;
+    const otpRes = await db.execute({
+      sql: "SELECT id, code, expiresAt FROM otp_codes WHERE accountId = ? AND used = 0 ORDER BY createdAt DESC LIMIT 1",
+      args: [accountId],
+    });
+    const otpRow = otpRes.rows[0] as unknown as
+      | { id: string; code: string; expiresAt: number }
+      | undefined;
 
-    if (!otpRow || otpRow.code !== otpCode || otpRow.expiresAt < Date.now()) {
+    if (!otpRow || otpRow.code !== otpCode || Number(otpRow.expiresAt) < Date.now()) {
       return NextResponse.json(
         { error: "Code de sécurité e-mail invalide ou expiré." },
         { status: 400 }
       );
     }
-    db.prepare("UPDATE otp_codes SET used = 1 WHERE id = ?").run(otpRow.id);
-    const pendingRow = db
-      .prepare(
-        "SELECT COALESCE(SUM(ABS(amount)), 0) as total FROM transactions WHERE accountId = ? AND status = 'pending' AND amount < 0"
-      )
-      .get(accountId) as { total: number } | undefined;
 
-    const pendingOutgoing = Number(pendingRow?.total ?? 0);
-    const availableBalance = Math.max(0, account.balance - pendingOutgoing);
+    const pendingRes = await db.execute({
+      sql: "SELECT COALESCE(SUM(ABS(amount)), 0) as total FROM transactions WHERE accountId = ? AND status = 'pending' AND amount < 0",
+      args: [accountId],
+    });
+    const pendingOutgoing = Number(pendingRes.rows[0]?.total ?? 0);
+    const availableBalance = Math.max(0, Number(account.balance) - pendingOutgoing);
 
     if (amount > availableBalance) {
       return NextResponse.json(
@@ -85,41 +87,64 @@ export async function POST(req: Request) {
     const ref = body.reference?.trim() || `VIR-${Math.floor(10000 + Math.random() * 89999)}`;
     const txId = newId("tx");
 
-    db.exec("BEGIN");
+    const tx = await db.transaction("write");
     try {
-      db.prepare(`
-        INSERT INTO transactions (
-          id, accountId, type, label, counterparty, counterpartyIban, category, rejectionReason,
-          dateLabel, amount, status, reference, createdAt
-        ) VALUES (?, ?, 'outgoing_transfer', 'Virement sortant', ?, ?, 'Virement SEPA / International', NULL, ?, ?, 'pending', ?, ?)
-      `).run(txId, accountId, beneficiary.toUpperCase(), iban, nowLabel, -Math.abs(amount), ref, nowIso);
+      await tx.execute({
+        sql: "UPDATE otp_codes SET used = 1 WHERE id = ?",
+        args: [otpRow.id],
+      });
+
+      await tx.execute({
+        sql: `
+          INSERT INTO transactions (
+            id, accountId, type, label, counterparty, counterpartyIban, category, rejectionReason,
+            dateLabel, amount, status, reference, createdAt
+          ) VALUES (?, ?, 'outgoing_transfer', 'Virement sortant', ?, ?, 'Virement SEPA / International', NULL, ?, ?, 'pending', ?, ?)
+        `,
+        args: [
+          txId,
+          accountId,
+          beneficiary.toUpperCase(),
+          iban,
+          nowLabel,
+          -Math.abs(amount),
+          ref,
+          nowIso,
+        ],
+      });
 
       if (body.saveBeneficiary) {
-        const existingBen = db
-          .prepare("SELECT id FROM beneficiaries WHERE accountId = ? AND iban = ?")
-          .get(accountId, iban);
-        if (!existingBen) {
-          db.prepare(`
-            INSERT INTO beneficiaries (id, accountId, name, iban, bank, createdAt)
-            VALUES (?, ?, ?, ?, 'Banque SEPA', ?)
-          `).run(newId("ben"), accountId, beneficiary.toUpperCase(), iban, nowIso);
+        const existingBen = await tx.execute({
+          sql: "SELECT id FROM beneficiaries WHERE accountId = ? AND iban = ?",
+          args: [accountId, iban],
+        });
+        if (existingBen.rows.length === 0) {
+          await tx.execute({
+            sql: `
+              INSERT INTO beneficiaries (id, accountId, name, iban, bank, createdAt)
+              VALUES (?, ?, ?, ?, 'Banque SEPA', ?)
+            `,
+            args: [newId("ben"), accountId, beneficiary.toUpperCase(), iban, nowIso],
+          });
         }
       }
 
-      db.prepare(`
-        INSERT INTO notifications (id, accountId, title, body, timeLabel, read, tone, createdAt)
-        VALUES (?, ?, 'Virement en attente de validation', ?, 'À l''instant', 0, 'gold', ?)
-      `).run(
-        newId("notif"),
-        accountId,
-        `${beneficiary.toUpperCase()} (-${amount.toLocaleString("fr-FR")} €)`,
-        nowIso
-      );
+      await tx.execute({
+        sql: `
+          INSERT INTO notifications (id, accountId, title, body, timeLabel, read, tone, createdAt)
+          VALUES (?, ?, 'Virement en attente de validation', ?, 'À l''instant', 0, 'gold', ?)
+        `,
+        args: [
+          newId("notif"),
+          accountId,
+          `${beneficiary.toUpperCase()} (-${amount.toLocaleString("fr-FR")} €)`,
+          nowIso,
+        ],
+      });
 
-      db.exec("COMMIT");
-    } catch (err) {
-      db.exec("ROLLBACK");
-      throw err;
+      await tx.commit();
+    } finally {
+      tx.close();
     }
 
     return NextResponse.json({ ok: true, transactionId: txId }, { status: 201 });

@@ -34,10 +34,12 @@ export async function PATCH(
       newPin?: string;
     };
 
-    const db = getDb();
-    const existing = db.prepare("SELECT * FROM accounts WHERE id = ?").get(id) as
-      | DbAccount
-      | undefined;
+    const db = await getDb();
+    const existingRes = await db.execute({
+      sql: "SELECT * FROM accounts WHERE id = ?",
+      args: [id],
+    });
+    const existing = existingRes.rows[0] as unknown as DbAccount | undefined;
 
     if (!existing) {
       return NextResponse.json({ error: "Compte introuvable." }, { status: 404 });
@@ -126,7 +128,10 @@ export async function PATCH(
 
     if (updates.length > 0) {
       params.push(id);
-      db.prepare(`UPDATE accounts SET ${updates.join(", ")} WHERE id = ?`).run(...params);
+      await db.execute({
+        sql: `UPDATE accounts SET ${updates.join(", ")} WHERE id = ?`,
+        args: params,
+      });
     }
 
     if (isAdmin && (body.status || body.resetPassword || body.fullName || body.email)) {
@@ -138,17 +143,20 @@ export async function PATCH(
           : "Réactivation compte"
         : "Modification fiche client";
 
-      db.prepare(`
-        INSERT INTO audit_logs (id, timestamp, actor, action, details, severity, createdAt)
-        VALUES (?, ?, 'Admin Principal', ?, ?, ?, ?)
-      `).run(
-        newId("aud"),
-        formatFrenchDateTime(),
-        actionLabel,
-        `${existing.fullName} (${existing.accountNumber})`,
-        body.status === "suspended" || body.resetPassword ? "warning" : "success",
-        new Date().toISOString()
-      );
+      await db.execute({
+        sql: `
+          INSERT INTO audit_logs (id, timestamp, actor, action, details, severity, createdAt)
+          VALUES (?, ?, 'Admin Principal', ?, ?, ?, ?)
+        `,
+        args: [
+          newId("aud"),
+          formatFrenchDateTime(),
+          actionLabel,
+          `${existing.fullName} (${existing.accountNumber})`,
+          body.status === "suspended" || body.resetPassword ? "warning" : "success",
+          new Date().toISOString(),
+        ],
+      });
     }
 
     return NextResponse.json({ ok: true });

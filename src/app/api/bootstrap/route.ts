@@ -26,67 +26,66 @@ export async function GET() {
       });
     }
 
-    const db = getDb();
+    const db = await getDb();
     const isAdmin = session.role === "ADMIN";
 
-    const rawAccounts = (
+    const [
+      accountsRes,
+      recipientsRes,
+      transactionsRes,
+      beneficiariesRes,
+      notificationsRes,
+      auditLogsRes,
+      supportMessagesRes,
+    ] = await Promise.all([
       isAdmin
-        ? db.prepare("SELECT * FROM accounts WHERE role = 'CLIENT' ORDER BY createdAt DESC").all()
-        : db.prepare("SELECT * FROM accounts WHERE id = ?").all(session.accountId)
-    ) as unknown as DbAccount[];
+        ? db.execute("SELECT * FROM accounts WHERE role = 'CLIENT' ORDER BY createdAt DESC")
+        : db.execute({ sql: "SELECT * FROM accounts WHERE id = ?", args: [session.accountId] }),
+      db.execute({
+        sql: "SELECT id, fullName, accountNumber, iban FROM accounts WHERE role = 'CLIENT' AND status = 'active' AND id != ? ORDER BY fullName ASC",
+        args: [session.accountId],
+      }),
+      isAdmin
+        ? db.execute("SELECT * FROM transactions ORDER BY createdAt DESC")
+        : db.execute({
+            sql: "SELECT * FROM transactions WHERE accountId = ? ORDER BY createdAt DESC",
+            args: [session.accountId],
+          }),
+      isAdmin
+        ? db.execute("SELECT * FROM beneficiaries ORDER BY createdAt DESC")
+        : db.execute({
+            sql: "SELECT * FROM beneficiaries WHERE accountId = ? ORDER BY createdAt DESC",
+            args: [session.accountId],
+          }),
+      isAdmin
+        ? db.execute("SELECT * FROM notifications ORDER BY createdAt DESC LIMIT 30")
+        : db.execute({
+            sql: "SELECT * FROM notifications WHERE accountId = ? ORDER BY createdAt DESC LIMIT 30",
+            args: [session.accountId],
+          }),
+      isAdmin
+        ? db.execute("SELECT * FROM audit_logs ORDER BY createdAt DESC LIMIT 50")
+        : Promise.resolve({ rows: [] }),
+      isAdmin
+        ? db.execute("SELECT * FROM support_messages ORDER BY createdAt DESC LIMIT 50")
+        : db.execute({
+            sql: "SELECT * FROM support_messages WHERE accountId = ? ORDER BY createdAt DESC LIMIT 30",
+            args: [session.accountId],
+          }),
+    ]);
 
-    const recipientAccounts = db
-      .prepare(
-        "SELECT id, fullName, accountNumber, iban FROM accounts WHERE role = 'CLIENT' AND status = 'active' AND id != ? ORDER BY fullName ASC"
-      )
-      .all(session.accountId) as unknown as {
+    const rawAccounts = accountsRes.rows as unknown as DbAccount[];
+    const recipientAccounts = recipientsRes.rows as unknown as {
       id: string;
       fullName: string;
       accountNumber: string;
       iban: string;
     }[];
-
-    const rawTransactions = (
-      isAdmin
-        ? db.prepare("SELECT * FROM transactions ORDER BY createdAt DESC").all()
-        : db
-            .prepare("SELECT * FROM transactions WHERE accountId = ? ORDER BY createdAt DESC")
-            .all(session.accountId)
-    ) as unknown as DbTransaction[];
-
-    const beneficiaries = (
-      isAdmin
-        ? db.prepare("SELECT * FROM beneficiaries ORDER BY createdAt DESC").all()
-        : db
-            .prepare("SELECT * FROM beneficiaries WHERE accountId = ? ORDER BY createdAt DESC")
-            .all(session.accountId)
-    ) as unknown as DbBeneficiary[];
-
-    const rawNotifications = (
-      isAdmin
-        ? db.prepare("SELECT * FROM notifications ORDER BY createdAt DESC LIMIT 30").all()
-        : db
-            .prepare(
-              "SELECT * FROM notifications WHERE accountId = ? ORDER BY createdAt DESC LIMIT 30"
-            )
-            .all(session.accountId)
-    ) as unknown as DbNotification[];
-
-    const auditLogs = (
-      isAdmin
-        ? db.prepare("SELECT * FROM audit_logs ORDER BY createdAt DESC LIMIT 50").all()
-        : []
-    ) as unknown as DbAuditLog[];
-
-    const supportMessages = (
-      isAdmin
-        ? db.prepare("SELECT * FROM support_messages ORDER BY createdAt DESC LIMIT 50").all()
-        : db
-            .prepare(
-              "SELECT * FROM support_messages WHERE accountId = ? ORDER BY createdAt DESC LIMIT 30"
-            )
-            .all(session.accountId)
-    ) as unknown as DbSupportMessage[];
+    const rawTransactions = transactionsRes.rows as unknown as DbTransaction[];
+    const beneficiaries = beneficiariesRes.rows as unknown as DbBeneficiary[];
+    const rawNotifications = notificationsRes.rows as unknown as DbNotification[];
+    const auditLogs = auditLogsRes.rows as unknown as DbAuditLog[];
+    const supportMessages = supportMessagesRes.rows as unknown as DbSupportMessage[];
 
     return NextResponse.json({
       session,
@@ -105,12 +104,12 @@ export async function GET() {
         cardLast4: a.cardLast4,
         cardExpiry: a.cardExpiry,
         cardCvv: a.cardCvv,
-        balance: a.balance,
+        balance: Number(a.balance),
         status: a.status as "active" | "suspended",
         cardFrozen: Boolean(a.cardFrozen),
         contactless: Boolean(a.contactless),
         international: Boolean(a.international),
-        createdAt: a.createdAt.slice(0, 10),
+        createdAt: String(a.createdAt).slice(0, 10),
       })),
       recipientAccounts,
       transactions: rawTransactions.map((tx) => ({
@@ -123,7 +122,7 @@ export async function GET() {
         category: tx.category ?? undefined,
         rejectionReason: tx.rejectionReason ?? undefined,
         date: tx.dateLabel,
-        amount: tx.amount,
+        amount: Number(tx.amount),
         status: tx.status,
         reference: tx.reference,
       })),

@@ -1,4 +1,4 @@
-import { DatabaseSync } from "node:sqlite";
+import { createClient, type Client, type InStatement } from "@libsql/client";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -94,11 +94,37 @@ export interface DbSupportMessage {
   createdAt: string;
 }
 
-const globalForDb = globalThis as unknown as { bestcashDb?: DatabaseSync };
+const globalForDb = globalThis as unknown as {
+  bestcashDb?: Client;
+  bestcashDbReady?: Promise<Client>;
+};
 
-function initSchema(db: DatabaseSync) {
-  db.exec(`
-    PRAGMA journal_mode = WAL;
+function createLibsqlClient(): Client {
+  const tursoUrl = process.env.TURSO_DATABASE_URL?.trim();
+  const tursoToken = process.env.TURSO_AUTH_TOKEN?.trim();
+
+  if (tursoUrl) {
+    return createClient({
+      url: tursoUrl,
+      authToken: tursoToken || undefined,
+    });
+  }
+
+  if (process.env.VERCEL) {
+    throw new Error(
+      "TURSO_DATABASE_URL est requis sur Vercel. Configurez TURSO_DATABASE_URL et TURSO_AUTH_TOKEN dans les variables d'environnement Vercel."
+    );
+  }
+
+  // Local development fallback: local SQLite file via libSQL
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  return createClient({
+    url: `file:${DB_PATH}`,
+  });
+}
+
+async function initSchema(db: Client): Promise<void> {
+  await db.executeMultiple(`
     PRAGMA foreign_keys = ON;
 
     CREATE TABLE IF NOT EXISTS accounts (
@@ -199,107 +225,165 @@ function initSchema(db: DatabaseSync) {
   `);
 
   // Safe migration for existing databases created before reply/status columns
-  const cols = db.prepare("PRAGMA table_info(support_messages)").all() as { name: string }[];
-  const colNames = new Set(cols.map((c) => c.name));
+  const colsResult = await db.execute("PRAGMA table_info(support_messages)");
+  const colNames = new Set(colsResult.rows.map((c) => String(c.name)));
   if (!colNames.has("reply")) {
-    db.exec("ALTER TABLE support_messages ADD COLUMN reply TEXT;");
+    await db.execute("ALTER TABLE support_messages ADD COLUMN reply TEXT");
   }
   if (!colNames.has("status")) {
-    db.exec("ALTER TABLE support_messages ADD COLUMN status TEXT NOT NULL DEFAULT 'open';");
+    await db.execute("ALTER TABLE support_messages ADD COLUMN status TEXT NOT NULL DEFAULT 'open'");
   }
   if (!colNames.has("repliedAt")) {
-    db.exec("ALTER TABLE support_messages ADD COLUMN repliedAt TEXT;");
+    await db.execute("ALTER TABLE support_messages ADD COLUMN repliedAt TEXT");
   }
 }
 
-function seedIfEmpty(db: DatabaseSync) {
-  const row = db.prepare("SELECT COUNT(*) as cnt FROM accounts").get() as { cnt: number };
-  if (row.cnt > 0) return;
+async function seedIfEmpty(db: Client): Promise<void> {
+  const countRes = await db.execute("SELECT COUNT(*) as cnt FROM accounts");
+  const cnt = Number(countRes.rows[0]?.cnt ?? 0);
+  if (cnt > 0) return;
 
-  const insertAcc = db.prepare(`
-    INSERT INTO accounts (
+  const insertAccountSql = `
+    INSERT OR IGNORE INTO accounts (
       id, role, fullName, username, email, passwordHash, pinHash, phone, nationality, birthDate,
       accountNumber, iban, bic, cardLast4, cardExpiry, cardCvv, balance, status,
       cardFrozen, contactless, international, createdAt
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `);
+  `;
 
-  insertAcc.run(
-    "admin-1", "ADMIN", "ADMINISTRATEUR BESTCASH", "admin", "admin@bestcash.com",
-    hashSecretLocal("Admin2025!"), hashSecretLocal("0000"), "+33 1 86 47 22 00", "France", "1982-01-15",
-    "4577 9300 0000 0001", "FR76 3000 4008 9300 0000 0001 001", "BSCHFRPPXXX", "0001", "12/29", "901",
-    0, "active", 0, 1, 1, "2023-01-01T09:00:00.000Z"
-  );
-
-  insertAcc.run(
-    "acc-1", "CLIENT", "MIKELL JAMES ANDERSON", "mikell.anderson", "mikell.anderson@bestcash.com",
-    hashSecretLocal("BestCash2025!"), hashSecretLocal("1234"), "+33 6 12 34 56 78", "France", "1986-04-14",
-    "4577 9300 3339 4829", "FR76 3000 4008 9300 3339 4829 142", "BSCHFRPPXXX", "4829", "09/29", "742",
-    209000.0, "active", 0, 1, 1, "2023-02-10T10:00:00.000Z"
-  );
-
-  insertAcc.run(
-    "acc-2", "CLIENT", "MARIE DUPONT", "MarieDupont75", "marie.dupont@email.com",
-    hashSecretLocal("BestCash2025!"), hashSecretLocal("4321"), "+33 6 48 92 10 34", "France", "1991-09-22",
-    "4577 9300 8821 1042", "FR76 3000 4008 9300 8821 1042 819", "BSCHFRPPXXX", "1042", "11/29", "389",
-    350000.0, "active", 0, 1, 1, "2024-06-18T14:12:00.000Z"
-  );
-
-  const insertTx = db.prepare(`
-    INSERT INTO transactions (
+  const insertTxSql = `
+    INSERT OR IGNORE INTO transactions (
       id, accountId, type, label, counterparty, counterpartyIban, category, rejectionReason,
       dateLabel, amount, status, reference, createdAt
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `);
+  `;
 
-  const txs = [
-    ["tx-1", "acc-1", "outgoing_transfer", "Virement sortant", "SOCIÉTÉ DUPONT SARL", "FR76 3000 6000 0112 3456 7890 189", "Fournisseur & Prestations", null, "20/05/2025 - 09:15", -5000.0, "pending", "VIR-2025-8841", "2025-05-20T09:15:00.000Z"],
-    ["tx-2", "acc-1", "incoming_transfer", "Virement entrant", "CLIENT INTERNATIONAL", "DE89 3704 0044 0532 0130 00", "Encaissement client", null, "20/05/2025 - 08:47", 12500.0, "pending", "VIR-2025-8839", "2025-05-20T08:47:00.000Z"],
-    ["tx-3", "acc-1", "card_payment", "Paiement par carte", "ONLINE SOLUTIONS", null, "Services numériques", null, "19/05/2025 - 16:32", -850.0, "pending", "CB-4829-0921", "2025-05-19T16:32:00.000Z"],
-    ["tx-4", "acc-1", "incoming_transfer", "Virement entrant", "EUROTECH HOLDINGS SA", "LU28 0019 4006 4475 0000", "Dividendes & Trésorerie", null, "15/05/2025 - 11:20", 18400.0, "approved", "VIR-2025-8604", "2025-05-15T11:20:00.000Z"],
-    ["tx-5", "acc-1", "card_payment", "Paiement par carte", "AIR FRANCE PARIS", null, "Déplacements professionnels", null, "11/05/2025 - 14:05", -1420.0, "approved", "CB-4829-0812", "2025-05-11T14:05:00.000Z"],
-    ["tx-6", "acc-1", "outgoing_transfer", "Virement sortant", "CABINET LEXIS AVOCATS", "FR76 1020 7000 2604 0219 0123 456", "Honoraires juridiques", null, "06/05/2025 - 10:00", -3200.0, "approved", "VIR-2025-8410", "2025-05-06T10:00:00.000Z"],
-    ["tx-7", "acc-2", "incoming_transfer", "Virement entrant", "NOTAIRE PARIS 8E", "FR76 4003 1000 0100 0012 3456 789", "Acte immobilier", null, "18/05/2025 - 15:10", 45000.0, "approved", "VIR-2025-8752", "2025-05-18T15:10:00.000Z"],
-  ] as const;
-
-  for (const row of txs) {
-    insertTx.run(...row);
-  }
-
-  const insertBen = db.prepare(`
-    INSERT INTO beneficiaries (id, accountId, name, iban, bank, createdAt)
+  const insertBenSql = `
+    INSERT OR IGNORE INTO beneficiaries (id, accountId, name, iban, bank, createdAt)
     VALUES (?, ?, ?, ?, ?, ?)
-  `);
-  insertBen.run("ben-1", "acc-1", "SOCIÉTÉ DUPONT SARL", "FR76 3000 6000 0112 3456 7890 189", "BNP Paribas France", "2025-05-01T10:00:00.000Z");
-  insertBen.run("ben-2", "acc-1", "CABINET LEXIS AVOCATS", "FR76 1020 7000 2604 0219 0123 456", "Banque Populaire", "2025-05-02T10:00:00.000Z");
-  insertBen.run("ben-3", "acc-1", "EUROTECH HOLDINGS SA", "LU28 0019 4006 4475 0000", "Banque de Luxembourg", "2025-05-03T10:00:00.000Z");
+  `;
 
-  const insertNotif = db.prepare(`
-    INSERT INTO notifications (id, accountId, title, body, timeLabel, read, tone, createdAt)
+  const insertNotifSql = `
+    INSERT OR IGNORE INTO notifications (id, accountId, title, body, timeLabel, read, tone, createdAt)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `);
-  insertNotif.run("notif-1", "acc-1", "Virement entrant en attente", "CLIENT INTERNATIONAL (+12 500,00 €) est en cours de vérification.", "Il y a 18 min", 0, "gold", "2025-05-20T09:00:00.000Z");
-  insertNotif.run("notif-2", "acc-1", "Paiement carte enregistré", "ONLINE SOLUTIONS (-850,00 €) via VISA •••• 4829.", "Hier à 16:32", 0, "alert", "2025-05-19T16:32:00.000Z");
-  insertNotif.run("notif-3", "acc-1", "Virement crédité", "EUROTECH HOLDINGS SA (+18 400,00 €) a été validé sur votre compte.", "15 mai", 1, "success", "2025-05-15T11:25:00.000Z");
+  `;
 
-  const insertAudit = db.prepare(`
-    INSERT INTO audit_logs (id, timestamp, actor, action, details, severity, createdAt)
+  const insertAuditSql = `
+    INSERT OR IGNORE INTO audit_logs (id, timestamp, actor, action, details, severity, createdAt)
     VALUES (?, ?, ?, ?, ?, ?, ?)
-  `);
-  insertAudit.run("aud-1", "20/05/2025 - 09:02", "Admin Principal", "Vérification KYC", "Compte MIKELL JAMES ANDERSON vérifié et maintenu actif.", "info", "2025-05-20T09:02:00.000Z");
-  insertAudit.run("aud-2", "15/05/2025 - 11:25", "Admin Principal", "Validation virement", "EUROTECH HOLDINGS SA (+18 400,00 €) validé sur 4577 9300 3339 4829.", "success", "2025-05-15T11:25:00.000Z");
-  insertAudit.run("aud-3", "18/06/2024 - 14:12", "Admin Principal", "Création de compte", "Ouverture du compte MARIE DUPONT (4577 9300 8821 1042).", "success", "2024-06-18T14:12:00.000Z");
+  `;
+
+  const statements: InStatement[] = [
+    {
+      sql: insertAccountSql,
+      args: [
+        "admin-1", "ADMIN", "ADMINISTRATEUR BESTCASH", "admin", "admin@bestcash.com",
+        hashSecretLocal("Admin2025!"), hashSecretLocal("0000"), "+33 1 86 47 22 00", "France", "1982-01-15",
+        "4577 9300 0000 0001", "FR76 3000 4008 9300 0000 0001 001", "BSCHFRPPXXX", "0001", "12/29", "901",
+        0, "active", 0, 1, 1, "2023-01-01T09:00:00.000Z",
+      ],
+    },
+    {
+      sql: insertAccountSql,
+      args: [
+        "acc-1", "CLIENT", "MIKELL JAMES ANDERSON", "mikell.anderson", "mikell.anderson@bestcash.com",
+        hashSecretLocal("BestCash2025!"), hashSecretLocal("1234"), "+33 6 12 34 56 78", "France", "1986-04-14",
+        "4577 9300 3339 4829", "FR76 3000 4008 9300 3339 4829 142", "BSCHFRPPXXX", "4829", "09/29", "742",
+        209000.0, "active", 0, 1, 1, "2023-02-10T10:00:00.000Z",
+      ],
+    },
+    {
+      sql: insertAccountSql,
+      args: [
+        "acc-2", "CLIENT", "MARIE DUPONT", "MarieDupont75", "marie.dupont@email.com",
+        hashSecretLocal("BestCash2025!"), hashSecretLocal("4321"), "+33 6 48 92 10 34", "France", "1991-09-22",
+        "4577 9300 8821 1042", "FR76 3000 4008 9300 8821 1042 819", "BSCHFRPPXXX", "1042", "11/29", "389",
+        350000.0, "active", 0, 1, 1, "2024-06-18T14:12:00.000Z",
+      ],
+    },
+    {
+      sql: insertTxSql,
+      args: ["tx-1", "acc-1", "outgoing_transfer", "Virement sortant", "SOCIÉTÉ DUPONT SARL", "FR76 3000 6000 0112 3456 7890 189", "Fournisseur & Prestations", null, "20/05/2025 - 09:15", -5000.0, "pending", "VIR-2025-8841", "2025-05-20T09:15:00.000Z"],
+    },
+    {
+      sql: insertTxSql,
+      args: ["tx-2", "acc-1", "incoming_transfer", "Virement entrant", "CLIENT INTERNATIONAL", "DE89 3704 0044 0532 0130 00", "Encaissement client", null, "20/05/2025 - 08:47", 12500.0, "pending", "VIR-2025-8839", "2025-05-20T08:47:00.000Z"],
+    },
+    {
+      sql: insertTxSql,
+      args: ["tx-3", "acc-1", "card_payment", "Paiement par carte", "ONLINE SOLUTIONS", null, "Services numériques", null, "19/05/2025 - 16:32", -850.0, "pending", "CB-4829-0921", "2025-05-19T16:32:00.000Z"],
+    },
+    {
+      sql: insertTxSql,
+      args: ["tx-4", "acc-1", "incoming_transfer", "Virement entrant", "EUROTECH HOLDINGS SA", "LU28 0019 4006 4475 0000", "Dividendes & Trésorerie", null, "15/05/2025 - 11:20", 18400.0, "approved", "VIR-2025-8604", "2025-05-15T11:20:00.000Z"],
+    },
+    {
+      sql: insertTxSql,
+      args: ["tx-5", "acc-1", "card_payment", "Paiement par carte", "AIR FRANCE PARIS", null, "Déplacements professionnels", null, "11/05/2025 - 14:05", -1420.0, "approved", "CB-4829-0812", "2025-05-11T14:05:00.000Z"],
+    },
+    {
+      sql: insertTxSql,
+      args: ["tx-6", "acc-1", "outgoing_transfer", "Virement sortant", "CABINET LEXIS AVOCATS", "FR76 1020 7000 2604 0219 0123 456", "Honoraires juridiques", null, "06/05/2025 - 10:00", -3200.0, "approved", "VIR-2025-8410", "2025-05-06T10:00:00.000Z"],
+    },
+    {
+      sql: insertTxSql,
+      args: ["tx-7", "acc-2", "incoming_transfer", "Virement entrant", "NOTAIRE PARIS 8E", "FR76 4003 1000 0100 0012 3456 789", "Acte immobilier", null, "18/05/2025 - 15:10", 45000.0, "approved", "VIR-2025-8752", "2025-05-18T15:10:00.000Z"],
+    },
+    {
+      sql: insertBenSql,
+      args: ["ben-1", "acc-1", "SOCIÉTÉ DUPONT SARL", "FR76 3000 6000 0112 3456 7890 189", "BNP Paribas France", "2025-05-01T10:00:00.000Z"],
+    },
+    {
+      sql: insertBenSql,
+      args: ["ben-2", "acc-1", "CABINET LEXIS AVOCATS", "FR76 1020 7000 2604 0219 0123 456", "Banque Populaire", "2025-05-02T10:00:00.000Z"],
+    },
+    {
+      sql: insertBenSql,
+      args: ["ben-3", "acc-1", "EUROTECH HOLDINGS SA", "LU28 0019 4006 4475 0000", "Banque de Luxembourg", "2025-05-03T10:00:00.000Z"],
+    },
+    {
+      sql: insertNotifSql,
+      args: ["notif-1", "acc-1", "Virement entrant en attente", "CLIENT INTERNATIONAL (+12 500,00 €) est en cours de vérification.", "Il y a 18 min", 0, "gold", "2025-05-20T09:00:00.000Z"],
+    },
+    {
+      sql: insertNotifSql,
+      args: ["notif-2", "acc-1", "Paiement carte enregistré", "ONLINE SOLUTIONS (-850,00 €) via VISA •••• 4829.", "Hier à 16:32", 0, "alert", "2025-05-19T16:32:00.000Z"],
+    },
+    {
+      sql: insertNotifSql,
+      args: ["notif-3", "acc-1", "Virement crédité", "EUROTECH HOLDINGS SA (+18 400,00 €) a été validé sur votre compte.", "15 mai", 1, "success", "2025-05-15T11:25:00.000Z"],
+    },
+    {
+      sql: insertAuditSql,
+      args: ["aud-1", "20/05/2025 - 09:02", "Admin Principal", "Vérification KYC", "Compte MIKELL JAMES ANDERSON vérifié et maintenu actif.", "info", "2025-05-20T09:02:00.000Z"],
+    },
+    {
+      sql: insertAuditSql,
+      args: ["aud-2", "15/05/2025 - 11:25", "Admin Principal", "Validation virement", "EUROTECH HOLDINGS SA (+18 400,00 €) validé sur 4577 9300 3339 4829.", "success", "2025-05-15T11:25:00.000Z"],
+    },
+    {
+      sql: insertAuditSql,
+      args: ["aud-3", "18/06/2024 - 14:12", "Admin Principal", "Création de compte", "Ouverture du compte MARIE DUPONT (4577 9300 8821 1042).", "success", "2024-06-18T14:12:00.000Z"],
+    },
+  ];
+
+  await db.batch(statements, "write");
 }
 
-export function getDb(): DatabaseSync {
-  if (!globalForDb.bestcashDb) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-    const db = new DatabaseSync(DB_PATH);
-    initSchema(db);
-    seedIfEmpty(db);
-    globalForDb.bestcashDb = db;
+export async function getDb(): Promise<Client> {
+  if (!globalForDb.bestcashDbReady) {
+    const client = globalForDb.bestcashDb ?? createLibsqlClient();
+    globalForDb.bestcashDb = client;
+    globalForDb.bestcashDbReady = (async () => {
+      await initSchema(client);
+      await seedIfEmpty(client);
+      return client;
+    })().catch((err) => {
+      globalForDb.bestcashDbReady = undefined;
+      throw err;
+    });
   }
-  return globalForDb.bestcashDb;
+  return globalForDb.bestcashDbReady;
 }
 
 export function newId(prefix: string): string {

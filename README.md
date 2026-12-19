@@ -1,6 +1,6 @@
 # BestCash — Plateforme Bancaire & Cartes Prépayées VISA
 
-Application web full-stack responsive (desktop & mobile) de gestion bancaire privée et de cartes prépayées **VISA BestCash**, construite avec **Next.js (App Router)**, **TypeScript**, **Tailwind CSS** et **SQLite natif (`node:sqlite`)**.
+Application web full-stack responsive (desktop & mobile) de gestion bancaire privée et de cartes prépayées **VISA BestCash**, construite avec **Next.js (App Router)**, **TypeScript**, **Tailwind CSS** et **Turso / libSQL** (avec fallback SQLite local en développement).
 
 ---
 
@@ -24,7 +24,7 @@ Application web full-stack responsive (desktop & mobile) de gestion bancaire pri
 
 ### Sécurité & Architecture
 - **Authentification & Middleware** (`src/middleware.ts`) : mots de passe et codes PIN hachés avec `crypto.scryptSync`, cookies HTTP-only signés HMAC-SHA256, séparation stricte des rôles `ADMIN` / `CLIENT` et isolation des données côté API.
-- **Base de données SQLite ACID** (`src/lib/db.ts`) : création automatique du schéma (`data/bestcash.db`, mode WAL) et seed initial automatique au premier démarrage.
+- **Base de données Turso / libSQL** (`src/lib/db.ts`) : compatible Vercel via Turso (`TURSO_DATABASE_URL` + `TURSO_AUTH_TOKEN`), avec fallback automatique vers un fichier SQLite local (`data/bestcash.db`) en développement, création du schéma et seed initial automatiques.
 - **SMTP Universel** (`src/lib/mailer.ts`) : envoi réel par **Gmail** ou **Brevo** (OTP virement, bienvenue création de compte, décision validation/rejet) avec bascule automatique en mode aperçu local si `.env` n'est pas encore configuré.
 
 ---
@@ -34,7 +34,7 @@ Application web full-stack responsive (desktop & mobile) de gestion bancaire pri
 - **Framework** : Next.js 16 (App Router) + React 19 + TypeScript
 - **Styles & Icônes** : Tailwind CSS v4 + Lucide React
 - **Graphiques** : Recharts
-- **Base de données** : SQLite natif Node.js (`node:sqlite`, Node.js 22+)
+- **Base de données** : Turso / libSQL (`@libsql/client`) + SQLite local en développement
 - **E-mails** : Nodemailer (SMTP universel Gmail / Brevo)
 
 ---
@@ -42,7 +42,7 @@ Application web full-stack responsive (desktop & mobile) de gestion bancaire pri
 ## Installation & Démarrage rapide
 
 ### Prérequis
-- **Node.js 22.x** ou supérieur (requis pour `node:sqlite`)
+- **Node.js 20.x** ou supérieur
 
 ### 1. Cloner le dépôt et installer les dépendances
 ```bash
@@ -59,6 +59,10 @@ Modifiez `.env` pour définir `AUTH_SECRET` et (optionnellement) vos identifiant
 
 ```env
 AUTH_SECRET="votre-secret-aleatoire-long"
+
+# Base de données Turso (requis sur Vercel, optionnel en local)
+TURSO_DATABASE_URL="libsql://votre-base-votre-org.turso.io"
+TURSO_AUTH_TOKEN="votre-token-turso"
 
 # Option 1 : Gmail (Mot de passe d'application 16 caractères)
 SMTP_HOST="smtp.gmail.com"
@@ -101,7 +105,7 @@ Ouvrez **http://localhost:3000** — la base SQLite `data/bestcash.db` est initi
 src/
 ├── middleware.ts                 # Protection des routes & rôles ADMIN / CLIENT
 ├── lib/
-│   ├── db.ts                     # SQLite natif (schéma, WAL, seed auto)
+│   ├── db.ts                     # Client Turso / libSQL (schéma, seed auto, fallback local)
 │   ├── auth.ts                   # Hachage scrypt & cookies de session HMAC-SHA256
 │   ├── mailer.ts                 # Envoi SMTP (OTP, bienvenue, décision virement)
 │   ├── pdf.ts                    # Génération RIB PDF & Reçu de virement PDF

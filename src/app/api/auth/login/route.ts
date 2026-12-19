@@ -15,11 +15,12 @@ export async function POST(req: Request) {
       );
     }
 
-    const db = getDb();
+    const db = await getDb();
     const normalized = identifier.toLowerCase();
     const strippedNum = identifier.replace(/\s+/g, "");
 
-    const allAccounts = db.prepare("SELECT * FROM accounts").all() as unknown as DbAccount[];
+    const res = await db.execute("SELECT * FROM accounts");
+    const allAccounts = res.rows as unknown as DbAccount[];
     const account = allAccounts.find(
       (acc) =>
         acc.username.toLowerCase() === normalized ||

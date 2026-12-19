@@ -22,10 +22,12 @@ export async function PATCH(
       return NextResponse.json({ error: "Statut de décision invalide." }, { status: 400 });
     }
 
-    const db = getDb();
-    const target = db.prepare("SELECT * FROM transactions WHERE id = ?").get(id) as
-      | DbTransaction
-      | undefined;
+    const db = await getDb();
+    const targetRes = await db.execute({
+      sql: "SELECT * FROM transactions WHERE id = ?",
+      args: [id],
+    });
+    const target = targetRes.rows[0] as unknown as DbTransaction | undefined;
 
     if (!target) {
       return NextResponse.json({ error: "Transaction introuvable." }, { status: 404 });
@@ -41,77 +43,96 @@ export async function PATCH(
         ? body.reason?.trim() || "Refusé par le service conformité"
         : null;
 
-    db.exec("BEGIN");
+    const tx = await db.transaction("write");
     try {
-      db.prepare("UPDATE transactions SET status = ?, rejectionReason = ? WHERE id = ?").run(
-        body.status,
-        finalReason,
-        id
-      );
+      await tx.execute({
+        sql: "UPDATE transactions SET status = ?, rejectionReason = ? WHERE id = ?",
+        args: [body.status, finalReason, id],
+      });
 
       if (body.status === "approved") {
-        const account = db
-          .prepare("SELECT * FROM accounts WHERE id = ?")
-          .get(target.accountId) as DbAccount | undefined;
+        const accRes = await tx.execute({
+          sql: "SELECT * FROM accounts WHERE id = ?",
+          args: [target.accountId],
+        });
+        const account = accRes.rows[0] as unknown as DbAccount | undefined;
         if (account) {
-          db.prepare("UPDATE accounts SET balance = ? WHERE id = ?").run(
-            Math.max(0, account.balance + target.amount),
-            account.id
-          );
+          await tx.execute({
+            sql: "UPDATE accounts SET balance = ? WHERE id = ?",
+            args: [Math.max(0, Number(account.balance) + Number(target.amount)), account.id],
+          });
         }
 
-        db.prepare(`
-          INSERT INTO notifications (id, accountId, title, body, timeLabel, read, tone, createdAt)
-          VALUES (?, ?, 'Transaction validée', ?, 'À l''instant', 0, 'success', ?)
-        `).run(
-          newId("notif"),
-          target.accountId,
-          `${target.counterparty} (${target.reference}) a été approuvée.`,
-          nowIso
-        );
+        await tx.execute({
+          sql: `
+            INSERT INTO notifications (id, accountId, title, body, timeLabel, read, tone, createdAt)
+            VALUES (?, ?, 'Transaction validée', ?, 'À l''instant', 0, 'success', ?)
+          `,
+          args: [
+            newId("notif"),
+            target.accountId,
+            `${target.counterparty} (${target.reference}) a été approuvée.`,
+            nowIso,
+          ],
+        });
 
-        db.prepare(`
-          INSERT INTO audit_logs (id, timestamp, actor, action, details, severity, createdAt)
-          VALUES (?, ?, 'Admin Principal', 'Validation transaction', ?, 'success', ?)
-        `).run(newId("aud"), nowLabel, `${target.counterparty} (${target.reference}) approuvée.`, nowIso);
+        await tx.execute({
+          sql: `
+            INSERT INTO audit_logs (id, timestamp, actor, action, details, severity, createdAt)
+            VALUES (?, ?, 'Admin Principal', 'Validation transaction', ?, 'success', ?)
+          `,
+          args: [
+            newId("aud"),
+            nowLabel,
+            `${target.counterparty} (${target.reference}) approuvée.`,
+            nowIso,
+          ],
+        });
       } else {
-        db.prepare(`
-          INSERT INTO notifications (id, accountId, title, body, timeLabel, read, tone, createdAt)
-          VALUES (?, ?, 'Transaction rejetée', ?, 'À l''instant', 0, 'alert', ?)
-        `).run(
-          newId("notif"),
-          target.accountId,
-          `${target.counterparty} (${target.reference}) — Motif : ${finalReason}`,
-          nowIso
-        );
+        await tx.execute({
+          sql: `
+            INSERT INTO notifications (id, accountId, title, body, timeLabel, read, tone, createdAt)
+            VALUES (?, ?, 'Transaction rejetée', ?, 'À l''instant', 0, 'alert', ?)
+          `,
+          args: [
+            newId("notif"),
+            target.accountId,
+            `${target.counterparty} (${target.reference}) — Motif : ${finalReason}`,
+            nowIso,
+          ],
+        });
 
-        db.prepare(`
-          INSERT INTO audit_logs (id, timestamp, actor, action, details, severity, createdAt)
-          VALUES (?, ?, 'Admin Principal', 'Rejet transaction', ?, 'warning', ?)
-        `).run(
-          newId("aud"),
-          nowLabel,
-          `${target.counterparty} (${target.reference}) — Motif : ${finalReason}`,
-          nowIso
-        );
+        await tx.execute({
+          sql: `
+            INSERT INTO audit_logs (id, timestamp, actor, action, details, severity, createdAt)
+            VALUES (?, ?, 'Admin Principal', 'Rejet transaction', ?, 'warning', ?)
+          `,
+          args: [
+            newId("aud"),
+            nowLabel,
+            `${target.counterparty} (${target.reference}) — Motif : ${finalReason}`,
+            nowIso,
+          ],
+        });
       }
 
-      db.exec("COMMIT");
-    } catch (err) {
-      db.exec("ROLLBACK");
-      throw err;
+      await tx.commit();
+    } finally {
+      tx.close();
     }
 
     // Fire decision email to client (non-blocking)
-    const owner = db.prepare("SELECT * FROM accounts WHERE id = ?").get(target.accountId) as
-      | DbAccount
-      | undefined;
+    const ownerRes = await db.execute({
+      sql: "SELECT * FROM accounts WHERE id = ?",
+      args: [target.accountId],
+    });
+    const owner = ownerRes.rows[0] as unknown as DbAccount | undefined;
     if (owner) {
       sendTransferDecisionEmail({
         to: owner.email,
         fullName: owner.fullName,
         counterparty: target.counterparty,
-        amount: target.amount,
+        amount: Number(target.amount),
         reference: target.reference,
         decision: body.status,
         reason: finalReason,

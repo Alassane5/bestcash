@@ -8,13 +8,14 @@ export async function POST() {
     if (!session) {
       return NextResponse.json({ error: "Session requise." }, { status: 401 });
     }
-    const db = getDb();
+    const db = await getDb();
     if (session.role === "ADMIN") {
-      db.prepare("UPDATE notifications SET read = 1 WHERE read = 0").run();
+      await db.execute("UPDATE notifications SET read = 1 WHERE read = 0");
     } else {
-      db.prepare("UPDATE notifications SET read = 1 WHERE accountId = ? AND read = 0").run(
-        session.accountId
-      );
+      await db.execute({
+        sql: "UPDATE notifications SET read = 1 WHERE accountId = ? AND read = 0",
+        args: [session.accountId],
+      });
     }
     return NextResponse.json({ ok: true });
   } catch (error) {
