@@ -168,7 +168,11 @@ export function downloadTransactionReceiptPdf(
   account: BankAccount,
   locale: Locale
 ): boolean {
-  const formattedAmount = `${tx.amount > 0 ? "+" : ""}${formatCurrency(tx.amount, locale)}`;
+  const formattedAmount = `${tx.amount > 0 ? "+" : ""}${formatCurrency(
+    tx.amount,
+    locale,
+    account.currency || "EUR"
+  )}`;
   const statusLabel =
     tx.status === "approved"
       ? "Validée et exécutée"

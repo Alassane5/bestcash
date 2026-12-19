@@ -62,9 +62,9 @@ export default function AdminTransfersHistoryPage() {
   const rejectedCount = transactions.filter((tx) => tx.status === "rejected").length;
   const totalVolume = filtered.reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
 
-  const maskMoney = (v: number, signed = false) => {
-    if (hideBalances) return "••• •••,•• €";
-    return `${signed && v > 0 ? "+" : ""}${formatCurrency(v, locale)}`;
+  const maskMoney = (v: number, signed = false, currency = "EUR") => {
+    if (hideBalances) return "••• •••,••";
+    return `${signed && v > 0 ? "+" : ""}${formatCurrency(v, locale, currency)}`;
   };
 
   const exportCsv = () => {
@@ -333,7 +333,7 @@ export default function AdminTransfersHistoryPage() {
                             isPositive ? "text-emerald-700" : "text-red-600"
                           }`}
                         >
-                          {maskMoney(tx.amount, true)}
+                          {maskMoney(tx.amount, true, owner?.currency || "EUR")}
                         </span>
                       </td>
 
@@ -405,7 +405,7 @@ export default function AdminTransfersHistoryPage() {
                         isPositive ? "text-emerald-700" : "text-red-600"
                       }`}
                     >
-                      {maskMoney(tx.amount, true)}
+                      {maskMoney(tx.amount, true, owner?.currency || "EUR")}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">

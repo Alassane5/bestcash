@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useBestCash, type BankAccount } from "@/lib/store";
-import { formatCurrency } from "@/lib/i18n";
+import { formatCurrency, SUPPORTED_CURRENCIES } from "@/lib/i18n";
 
 export default function AdminUsersPage() {
   const router = useRouter();
@@ -45,6 +45,7 @@ export default function AdminUsersPage() {
     email: "",
     phone: "",
     nationality: "",
+    currency: "EUR",
     resetPassword: "",
   });
 
@@ -55,6 +56,7 @@ export default function AdminUsersPage() {
       email: acc.email,
       phone: acc.phone,
       nationality: acc.nationality,
+      currency: acc.currency || "EUR",
       resetPassword: "",
     });
   };
@@ -71,6 +73,7 @@ export default function AdminUsersPage() {
       email: editForm.email,
       phone: editForm.phone,
       nationality: editForm.nationality,
+      currency: editForm.currency,
       ...(editForm.resetPassword ? { resetPassword: editForm.resetPassword } : {}),
     });
     if (res.ok) {
@@ -99,8 +102,8 @@ export default function AdminUsersPage() {
   const activeCount = accounts.filter((a) => a.status === "active").length;
   const suspendedCount = accounts.length - activeCount;
 
-  const maskMoney = (v: number) =>
-    hideBalances ? "••• •••,•• €" : formatCurrency(v, locale);
+  const maskMoney = (v: number, currency = "EUR") =>
+    hideBalances ? "••• •••,••" : formatCurrency(v, locale, currency);
 
   const copyIban = async (iban: string, name: string) => {
     try {
@@ -299,7 +302,7 @@ export default function AdminUsersPage() {
 
                       <td className="py-4 px-4 text-right">
                         <p className="font-mono font-extrabold text-[#141619]">
-                          {maskMoney(acc.balance)}
+                          {maskMoney(acc.balance, acc.currency || "EUR")}
                         </p>
                         <p className="text-[11px] text-[#575C63]">
                           {txCount} opération{txCount > 1 ? "s" : ""}
@@ -389,7 +392,7 @@ export default function AdminUsersPage() {
                 <div className="flex items-center justify-between text-xs text-[#575C63]">
                   <span>{acc.email}</span>
                   <span className="font-mono text-sm font-extrabold text-[#141619]">
-                    {maskMoney(acc.balance)}
+                    {maskMoney(acc.balance, acc.currency || "EUR")}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 pt-1">
@@ -507,6 +510,21 @@ export default function AdminUsersPage() {
                     className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-[#141619]"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#141619] mb-1">Devise du compte</label>
+                <select
+                  value={editForm.currency}
+                  onChange={(e) => setEditForm({ ...editForm, currency: e.target.value })}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#141619] cursor-pointer"
+                >
+                  {SUPPORTED_CURRENCIES.map((cur) => (
+                    <option key={cur.code} value={cur.code}>
+                      {cur.label}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="pt-2 border-t border-slate-100">

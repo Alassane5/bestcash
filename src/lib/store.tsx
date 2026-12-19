@@ -60,6 +60,7 @@ export interface BankAccount {
   cardExpiry: string;
   cardCvv: string;
   balance: number;
+  currency: string;
   status: "active" | "suspended";
   cardFrozen?: boolean;
   contactless?: boolean;
@@ -152,6 +153,7 @@ interface BestCashContextValue {
     phone?: string;
     nationality?: string;
     birthDate?: string;
+    currency?: string;
   }) => Promise<BankAccount | null>;
   adjustBalance: (accountId: string, amount: number, kind: "credit" | "debit", note?: string) => Promise<void>;
   updateTransactionStatus: (txId: string, status: "approved" | "rejected", reason?: string) => Promise<void>;
@@ -171,6 +173,7 @@ interface BestCashContextValue {
       email?: string;
       phone?: string;
       nationality?: string;
+      currency?: string;
       cardFrozen?: boolean;
       contactless?: boolean;
       international?: boolean;
@@ -202,6 +205,7 @@ const FALLBACK_ACCOUNT: BankAccount = {
   cardExpiry: "09/29",
   cardCvv: "742",
   balance: 209000.0,
+  currency: "EUR",
   status: "active",
   cardFrozen: false,
   contactless: true,
@@ -334,6 +338,7 @@ export function BestCashProvider({ children }: { children: React.ReactNode }) {
       phone?: string;
       nationality?: string;
       birthDate?: string;
+      currency?: string;
     }) => {
       const res = await fetch("/api/accounts", {
         method: "POST",

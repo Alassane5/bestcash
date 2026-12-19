@@ -23,6 +23,7 @@ export async function PATCH(
       email?: string;
       phone?: string;
       nationality?: string;
+      currency?: string;
       status?: "active" | "suspended";
       cardFrozen?: boolean;
       contactless?: boolean;
@@ -65,6 +66,10 @@ export async function PATCH(
       if (body.nationality?.trim()) {
         updates.push("nationality = ?");
         params.push(body.nationality.trim());
+      }
+      if (body.currency?.trim()) {
+        updates.push("currency = ?");
+        params.push(body.currency.trim().toUpperCase());
       }
       if (body.resetPassword) {
         if (body.resetPassword.length < 8) {

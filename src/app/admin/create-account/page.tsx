@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useBestCash } from "@/lib/store";
-import { t } from "@/lib/i18n";
+import { t, SUPPORTED_CURRENCIES } from "@/lib/i18n";
 
 const COUNTRIES = [
   "France",
@@ -43,6 +43,7 @@ export default function AdminCreateAccountPage() {
     email: "",
     phone: "",
     nationality: "France",
+    currency: "EUR",
     password: "",
     confirmPassword: "",
   });
@@ -91,6 +92,7 @@ export default function AdminCreateAccountPage() {
       phone: form.phone.trim(),
       nationality: form.nationality,
       birthDate: form.birthDate,
+      currency: form.currency,
     });
     if (created) {
       setActiveAccountId(created.id);
@@ -345,7 +347,7 @@ export default function AdminCreateAccountPage() {
               )}
             </div>
 
-            <div className="md:col-span-2">
+            <div>
               <label htmlFor="reg-nationality" className="block text-sm font-bold text-[#141619] mb-1.5">
                 Nationalité <span className="text-red-600" aria-hidden="true">*</span>
               </label>
@@ -360,6 +362,25 @@ export default function AdminCreateAccountPage() {
                 {COUNTRIES.map((country) => (
                   <option key={country} value={country}>
                     {country}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="reg-currency" className="block text-sm font-bold text-[#141619] mb-1.5">
+                Devise du compte <span className="text-red-600" aria-hidden="true">*</span>
+              </label>
+              <select
+                id="reg-currency"
+                name="currency"
+                value={form.currency}
+                onChange={(e) => setForm({ ...form, currency: e.target.value })}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#141619] cursor-pointer"
+              >
+                {SUPPORTED_CURRENCIES.map((cur) => (
+                  <option key={cur.code} value={cur.code}>
+                    {cur.label}
                   </option>
                 ))}
               </select>

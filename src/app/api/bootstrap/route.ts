@@ -118,6 +118,7 @@ export async function GET() {
         cardExpiry: a.cardExpiry,
         cardCvv: a.cardCvv,
         balance: Number(a.balance),
+        currency: a.currency || "EUR",
         status: a.status as "active" | "suspended",
         cardFrozen: Boolean(a.cardFrozen),
         contactless: Boolean(a.contactless),

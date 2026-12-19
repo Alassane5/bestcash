@@ -61,9 +61,10 @@ export default function ClientDashboardPage() {
     .reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
 
   const chartData = getBalanceSeries(activeAccount.id, period);
+  const cur = activeAccount.currency || "EUR";
   const maskMoney = (value: number, signed = false) => {
-    if (hideBalances) return "••• •••,•• €";
-    return `${signed && value > 0 ? "+" : ""}${formatCurrency(value, locale)}`;
+    if (hideBalances) return "••• •••,••";
+    return `${signed && value > 0 ? "+" : ""}${formatCurrency(value, locale, cur)}`;
   };
 
   const hasActiveFilters =
@@ -141,7 +142,7 @@ export default function ClientDashboardPage() {
                   Entrées récentes
                 </p>
                 <p className="mt-1 text-lg font-extrabold text-emerald-700 font-mono">
-                  {hideBalances ? "••• •••,•• €" : `+${formatCurrency(totalIn, locale)}`}
+                  {hideBalances ? "••• •••,••" : `+${formatCurrency(totalIn, locale, cur)}`}
                 </p>
               </div>
               <div className="rounded-xl bg-[#F8F8F6] border border-slate-200/70 p-3.5">
@@ -149,7 +150,7 @@ export default function ClientDashboardPage() {
                   Sorties récentes
                 </p>
                 <p className="mt-1 text-lg font-extrabold text-[#141619] font-mono">
-                  {hideBalances ? "••• •••,•• €" : `-${formatCurrency(totalOut, locale)}`}
+                  {hideBalances ? "••• •••,••" : `-${formatCurrency(totalOut, locale, cur)}`}
                 </p>
               </div>
               <div className="rounded-xl bg-[#F8F8F6] border border-slate-200/70 p-3.5">
@@ -201,7 +202,7 @@ export default function ClientDashboardPage() {
           </div>
 
           <div className={hideBalances ? "blur-sm select-none pointer-events-none transition-all" : "transition-all"}>
-            <BalanceChart data={chartData} locale={locale} height={240} />
+            <BalanceChart data={chartData} locale={locale} currency={cur} height={240} />
           </div>
         </section>
 

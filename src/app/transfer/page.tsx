@@ -140,8 +140,9 @@ export default function TransferPage() {
   const numericAmount = parseFloat(amount.replace(",", ".")) || 0;
   const remaining = availableBalance - numericAmount;
 
+  const cur = activeAccount.currency || "EUR";
   const maskMoney = (v: number) =>
-    hideBalances ? "••• •••,•• €" : formatCurrency(v, locale);
+    hideBalances ? "••• •••,••" : formatCurrency(v, locale, cur);
 
   const requestTransferOtp = async () => {
     setOtpSending(true);
@@ -200,9 +201,10 @@ export default function TransferPage() {
     }
     if (numericAmount <= 0 || numericAmount > availableBalance) {
       setError(
-        `Le montant doit être supérieur à 0 € et inférieur ou égal à votre solde disponible (${formatCurrency(
+        `Le montant doit être supérieur à 0 et inférieur ou égal à votre solde disponible (${formatCurrency(
           availableBalance,
-          locale
+          locale,
+          cur
         )}).`
       );
       return;
@@ -274,7 +276,7 @@ export default function TransferPage() {
                 <p className="text-[#575C63]">
                   Virement vers{" "}
                   <strong className="text-[#141619]">{pendingOtp.beneficiary.toUpperCase()}</strong>{" "}
-                  ({formatCurrency(parseFloat(pendingOtp.amount.replace(",", ".")) || 0, locale)}).
+                  ({formatCurrency(parseFloat(pendingOtp.amount.replace(",", ".")) || 0, locale, cur)}).
                   Dès que votre conseiller vous a communiqué le code, saisissez-le sans en générer un nouveau.
                 </p>
               </div>
@@ -398,7 +400,7 @@ export default function TransferPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="tx-amount" className="block text-sm font-bold text-[#141619] mb-1.5">
-                  Montant (EUR) <span className="text-red-600">*</span>
+                  Montant ({cur}) <span className="text-red-600">*</span>
                 </label>
                 <input
                   id="tx-amount"
@@ -550,7 +552,7 @@ export default function TransferPage() {
                 <p className="text-[#575C63]">
                   Montant :{" "}
                   <strong className="font-mono text-[#B4340F]">
-                    {formatCurrency(numericAmount, locale)}
+                    {formatCurrency(numericAmount, locale, cur)}
                   </strong>
                 </p>
               </div>

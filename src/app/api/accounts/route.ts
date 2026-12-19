@@ -17,6 +17,7 @@ export async function POST(req: Request) {
       phone?: string;
       nationality?: string;
       birthDate?: string;
+      currency?: string;
     };
 
     const fullName = body.fullName?.trim();
@@ -55,6 +56,7 @@ export async function POST(req: Request) {
     const phone = body.phone?.trim() || "+33 6 00 00 00 00";
     const nationality = body.nationality?.trim() || "France";
     const birthDate = body.birthDate || "1990-01-01";
+    const currency = body.currency?.trim().toUpperCase() || "EUR";
     const nowIso = new Date().toISOString();
     const nowLabel = formatFrenchDateTime();
 
@@ -64,9 +66,9 @@ export async function POST(req: Request) {
           sql: `
             INSERT INTO accounts (
               id, role, fullName, username, email, passwordHash, pinHash, phone, nationality, birthDate,
-              accountNumber, iban, bic, cardLast4, cardExpiry, cardCvv, balance, status,
+              accountNumber, iban, bic, cardLast4, cardExpiry, cardCvv, balance, currency, status,
               cardFrozen, contactless, international, createdAt
-            ) VALUES (?, 'CLIENT', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'BSCHFRPPXXX', ?, '12/29', ?, 0, 'active', 0, 1, 1, ?)
+            ) VALUES (?, 'CLIENT', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'BSCHFRPPXXX', ?, '12/29', ?, 0, ?, 'active', 0, 1, 1, ?)
           `,
           args: [
             id,
@@ -82,6 +84,7 @@ export async function POST(req: Request) {
             iban,
             cardLast4,
             cardCvv,
+            currency,
             nowIso,
           ],
         },
@@ -135,6 +138,7 @@ export async function POST(req: Request) {
           cardExpiry: "12/29",
           cardCvv,
           balance: 0,
+          currency,
           status: "active",
           cardFrozen: false,
           contactless: true,

@@ -113,7 +113,7 @@ export function TransactionDetailDrawer({
             >
               {hideBalances
                 ? "••• •••,•• €"
-                : `${isPositive ? "+" : ""}${formatCurrency(transaction.amount, locale)}`}
+                : `${isPositive ? "+" : ""}${formatCurrency(transaction.amount, locale, activeAccount.currency || "EUR")}`}
             </p>
 
             <div>

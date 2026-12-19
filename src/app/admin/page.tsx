@@ -109,9 +109,9 @@ export default function AdminDashboardPage() {
     .filter((tx) => tx.status === "approved")
     .reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
 
-  const maskMoney = (amount: number, signed = false) => {
-    if (hideBalances) return "••• •••,•• €";
-    return `${signed && amount > 0 ? "+" : ""}${formatCurrency(amount, locale)}`;
+  const maskMoney = (amount: number, signed = false, currency = "EUR") => {
+    if (hideBalances) return "••• •••,••";
+    return `${signed && amount > 0 ? "+" : ""}${formatCurrency(amount, locale, currency)}`;
   };
 
   const handleAdjust = (kind: "credit" | "debit") => {
@@ -316,7 +316,11 @@ export default function AdminDashboardPage() {
                           </span>
                           {otp.amount != null && (
                             <span className="font-mono font-bold text-[#B4340F] shrink-0">
-                              {formatCurrency(otp.amount, locale)}
+                              {formatCurrency(
+                                otp.amount,
+                                locale,
+                                accounts.find((a) => a.id === otp.accountId)?.currency || "EUR"
+                              )}
                             </span>
                           )}
                         </div>
@@ -364,7 +368,7 @@ export default function AdminDashboardPage() {
                     {t(locale, "navBalanceMgmt")} · Compte piloté
                   </p>
                   <p className="mt-1 text-3xl sm:text-4xl font-bold font-display tracking-tight text-white">
-                    {maskMoney(activeAccount.balance)}
+                    {maskMoney(activeAccount.balance, false, activeAccount.currency || "EUR")}
                   </p>
                   <p className="mt-1.5 text-xs text-slate-300 font-medium">
                     {activeAccount.fullName} ·{" "}
@@ -398,7 +402,7 @@ export default function AdminDashboardPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label htmlFor="adm-amount" className="block text-[11px] font-bold text-[#575C63] mb-1">
-                      Montant (€)
+                      Montant ({activeAccount.currency || "EUR"})
                     </label>
                     <input
                       id="adm-amount"
@@ -477,7 +481,12 @@ export default function AdminDashboardPage() {
                 </div>
 
                 <div className={hideBalances ? "blur-sm select-none pointer-events-none" : ""}>
-                  <BalanceChart data={chartData} locale={locale} height={240} />
+                  <BalanceChart
+                    data={chartData}
+                    locale={locale}
+                    currency={activeAccount.currency || "EUR"}
+                    height={240}
+                  />
                 </div>
               </div>
             </div>
@@ -566,7 +575,7 @@ export default function AdminDashboardPage() {
                                 isPositive ? "text-emerald-700" : "text-red-600"
                               }`}
                             >
-                              {maskMoney(tx.amount, true)}
+                              {maskMoney(tx.amount, true, activeAccount.currency || "EUR")}
                             </span>
                           </div>
                           <p className="text-xs font-semibold text-[#575C63] truncate mt-0.5">
@@ -714,7 +723,7 @@ export default function AdminDashboardPage() {
 
                     <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3">
                       <span className="font-mono text-sm font-extrabold text-[#141619]">
-                        {maskMoney(acc.balance)}
+                        {maskMoney(acc.balance, false, acc.currency || "EUR")}
                       </span>
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${

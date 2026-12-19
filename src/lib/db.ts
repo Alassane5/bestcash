@@ -30,6 +30,7 @@ export interface DbAccount {
   cardExpiry: string;
   cardCvv: string;
   balance: number;
+  currency: string;
   status: string;
   cardFrozen: number;
   contactless: number;
@@ -158,6 +159,7 @@ async function initSchema(db: Client): Promise<void> {
       cardExpiry TEXT NOT NULL DEFAULT '12/29',
       cardCvv TEXT NOT NULL,
       balance REAL NOT NULL DEFAULT 0,
+      currency TEXT NOT NULL DEFAULT 'EUR',
       status TEXT NOT NULL DEFAULT 'active',
       cardFrozen INTEGER NOT NULL DEFAULT 0,
       contactless INTEGER NOT NULL DEFAULT 1,
@@ -250,6 +252,13 @@ async function initSchema(db: Client): Promise<void> {
   }
   if (!colNames.has("repliedAt")) {
     await db.execute("ALTER TABLE support_messages ADD COLUMN repliedAt TEXT");
+  }
+
+  // Safe migration for existing accounts tables
+  const accColsResult = await db.execute("PRAGMA table_info(accounts)");
+  const accColNames = new Set(accColsResult.rows.map((c) => String(c.name)));
+  if (!accColNames.has("currency")) {
+    await db.execute("ALTER TABLE accounts ADD COLUMN currency TEXT NOT NULL DEFAULT 'EUR'");
   }
 
   // Safe migration for existing otp_codes tables

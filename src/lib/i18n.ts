@@ -208,7 +208,24 @@ export function t(locale: Locale, key: string): string {
   return DICTIONARIES[locale]?.[key] ?? fr[key] ?? key;
 }
 
-export function formatCurrency(amount: number, locale: Locale = "fr"): string {
+export type CurrencyCode = "EUR" | "USD" | "GBP" | "CHF" | "CAD" | "XOF" | "XAF" | "MAD";
+
+export const SUPPORTED_CURRENCIES: { code: CurrencyCode; label: string; symbol: string }[] = [
+  { code: "EUR", label: "Euro (EUR €)", symbol: "€" },
+  { code: "USD", label: "Dollar américain (USD $)", symbol: "$" },
+  { code: "GBP", label: "Livre sterling (GBP £)", symbol: "£" },
+  { code: "CHF", label: "Franc suisse (CHF)", symbol: "CHF" },
+  { code: "CAD", label: "Dollar canadien (CAD $)", symbol: "$ CA" },
+  { code: "XOF", label: "Franc CFA — UEMOA (XOF)", symbol: "FCFA" },
+  { code: "XAF", label: "Franc CFA — CEMAC (XAF)", symbol: "FCFA" },
+  { code: "MAD", label: "Dirham marocain (MAD)", symbol: "MAD" },
+];
+
+export function formatCurrency(
+  amount: number,
+  locale: Locale = "fr",
+  currency: string = "EUR"
+): string {
   const localeMap: Record<Locale, string> = {
     fr: "fr-FR",
     en: "en-IE",
@@ -217,10 +234,16 @@ export function formatCurrency(amount: number, locale: Locale = "fr"): string {
     nl: "nl-NL",
     pt: "pt-PT",
   };
-  return new Intl.NumberFormat(localeMap[locale], {
-    style: "currency",
-    currency: "EUR",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount);
+  const safeCurrency = currency?.trim().toUpperCase() || "EUR";
+  const isZeroDecimal = safeCurrency === "XOF" || safeCurrency === "XAF";
+  try {
+    return new Intl.NumberFormat(localeMap[locale], {
+      style: "currency",
+      currency: safeCurrency,
+      minimumFractionDigits: isZeroDecimal ? 0 : 2,
+      maximumFractionDigits: isZeroDecimal ? 0 : 2,
+    }).format(amount);
+  } catch {
+    return `${amount.toLocaleString(localeMap[locale])} ${safeCurrency}`;
+  }
 }

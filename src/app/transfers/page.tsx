@@ -181,9 +181,10 @@ export default function ClientTransfersHistoryPage() {
   const pendingList = clientTxs.filter((tx) => tx.status === "pending");
   const approvedCount = clientTxs.filter((tx) => tx.status === "approved").length;
 
+  const cur = activeAccount.currency || "EUR";
   const maskMoney = (v: number, signed = false) => {
-    if (hideBalances) return "••• •••,•• €";
-    return `${signed && v > 0 ? "+" : ""}${formatCurrency(v, locale)}`;
+    if (hideBalances) return "••• •••,••";
+    return `${signed && v > 0 ? "+" : ""}${formatCurrency(v, locale, cur)}`;
   };
 
   const exportCsv = () => {
@@ -259,7 +260,7 @@ export default function ClientTransfersHistoryPage() {
               Total reçus
             </p>
             <p className="mt-1 text-xl font-extrabold font-mono text-emerald-700">
-              {hideBalances ? "••• •••,•• €" : `+${formatCurrency(totalIn, locale)}`}
+              {hideBalances ? "••• •••,••" : `+${formatCurrency(totalIn, locale, cur)}`}
             </p>
           </div>
           <div className="card-fintech rounded-2xl p-4">
@@ -267,7 +268,7 @@ export default function ClientTransfersHistoryPage() {
               Total envoyés
             </p>
             <p className="mt-1 text-xl font-extrabold font-mono text-[#141619]">
-              {hideBalances ? "••• •••,•• €" : `-${formatCurrency(totalOut, locale)}`}
+              {hideBalances ? "••• •••,••" : `-${formatCurrency(totalOut, locale, cur)}`}
             </p>
           </div>
           <div className="card-fintech rounded-2xl p-4">
@@ -564,7 +565,7 @@ export default function ClientTransfersHistoryPage() {
                 <p className="text-[#575C63]">
                   Montant :{" "}
                   <strong className="font-mono text-[#B4340F]">
-                    {formatCurrency(parseFloat(pendingOtp.amount.replace(",", ".")) || 0, locale)}
+                    {formatCurrency(parseFloat(pendingOtp.amount.replace(",", ".")) || 0, locale, cur)}
                   </strong>
                 </p>
               </div>

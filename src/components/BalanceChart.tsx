@@ -15,10 +15,16 @@ import { formatCurrency, type Locale } from "@/lib/i18n";
 interface BalanceChartProps {
   data: { date: string; balance: number }[];
   locale: Locale;
+  currency?: string;
   height?: number;
 }
 
-export function BalanceChart({ data, locale, height = 220 }: BalanceChartProps) {
+export function BalanceChart({
+  data,
+  locale,
+  currency = "EUR",
+  height = 220,
+}: BalanceChartProps) {
   const values = data.map((d) => d.balance);
   const min = Math.min(...values);
   const max = Math.max(...values);
@@ -50,7 +56,7 @@ export function BalanceChart({ data, locale, height = 220 }: BalanceChartProps) 
             tickLine={false}
             width={62}
             tick={{ fill: "#575C63", fontSize: 11.5 }}
-            tickFormatter={(v: number) => `${Math.round(v / 1000)}k €`}
+            tickFormatter={(v: number) => `${Math.round(v / 1000)}k ${currency}`}
           />
           <Tooltip
             contentStyle={{
@@ -61,7 +67,7 @@ export function BalanceChart({ data, locale, height = 220 }: BalanceChartProps) 
               fontSize: "12.5px",
             }}
             labelStyle={{ color: "#DEC073", fontWeight: 700, marginBottom: "4px" }}
-            formatter={(value) => [formatCurrency(Number(value), locale), "Solde"]}
+            formatter={(value) => [formatCurrency(Number(value), locale, currency), "Solde"]}
           />
           <Area
             type="monotone"
