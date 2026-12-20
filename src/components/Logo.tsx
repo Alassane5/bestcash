@@ -13,6 +13,7 @@ export function BestCashLogo({
   showSubtitle = true,
   size = "md",
 }: LogoProps) {
+  const iconSize = size === "sm" ? 32 : size === "lg" ? 44 : 38;
   const titleClass =
     size === "sm"
       ? "text-lg"
@@ -21,7 +22,15 @@ export function BestCashLogo({
       : "text-xl";
 
   return (
-    <div className="inline-flex items-center select-none">
+    <div className="inline-flex items-center gap-2.5 select-none">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/bestcash-logo.png"
+        alt="Logo BestCash"
+        width={iconSize}
+        height={iconSize}
+        className="rounded-full object-contain shrink-0"
+      />
       <div className="flex flex-col leading-none">
         <span
           className={`font-display ${titleClass} font-black tracking-tight ${

@@ -3,9 +3,13 @@ import "./globals.css";
 import { BestCashProvider } from "@/lib/store";
 
 export const metadata: Metadata = {
-  title: "BestCash — Banque & Finance",
+  title: "BestCash — Cartes VISA Prépayées",
   description:
     "Plateforme bancaire et gestion de comptes prépayés VISA BestCash.",
+  icons: {
+    icon: "/bestcash-logo.png",
+    apple: "/bestcash-logo.png",
+  },
 };
 
 export default function RootLayout({
