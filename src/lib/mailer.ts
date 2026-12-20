@@ -27,7 +27,7 @@ function createTransporter() {
 function getFromAddress(): string {
   return (
     process.env.SMTP_FROM?.trim() ||
-    `"BestCash Maison Bancaire" <${process.env.SMTP_USER!.trim()}>`
+    `"BestCash Banque en Ligne" <${process.env.SMTP_USER!.trim()}>`
   );
 }
 
@@ -35,23 +35,23 @@ function wrapBestCashEmail(innerHtml: string): string {
   return `
 <!DOCTYPE html>
 <html lang="fr">
-  <body style="margin:0;padding:0;background-color:#F5F1E8;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#0B2520;">
+  <body style="margin:0;padding:0;background-color:#F8FAFC;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#0F172A;">
     <table width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px;">
       <tr>
         <td align="center">
-          <table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFEFB;border-radius:10px;overflow:hidden;border:1px solid #DFD8C8;">
+          <table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFEFB;border-radius:10px;overflow:hidden;border:1px solid #E2E8F0;">
             <tr>
-              <td style="background:#0B2520;padding:24px 28px;text-align:center;">
+              <td style="background:#0F172A;padding:24px 28px;text-align:center;">
                 <span style="font-family:Georgia,serif;font-size:24px;font-weight:700;letter-spacing:2px;color:#FFFEFB;">
-                  BEST<span style="color:#C59F46;">CASH</span>
+                  BEST<span style="color:#2563EB;">CASH</span>
                 </span>
-                <div style="font-size:9px;letter-spacing:3px;color:#DEC073;margin-top:4px;font-weight:700;">
-                  MAISON BANCAIRE
+                <div style="font-size:9px;letter-spacing:3px;color:#93C5FD;margin-top:4px;font-weight:700;">
+                  BANQUE EN LIGNE
                 </div>
               </td>
             </tr>
             <tr>
-              <td style="height:3px;background:#C59F46;"></td>
+              <td style="height:3px;background:#2563EB;"></td>
             </tr>
             <tr>
               <td style="padding:28px;">
@@ -59,8 +59,8 @@ function wrapBestCashEmail(innerHtml: string): string {
               </td>
             </tr>
             <tr>
-              <td style="background:#F5F1E8;border-top:1px solid #DFD8C8;padding:14px 28px;text-align:center;font-size:11px;color:#54645F;">
-                BestCash Maison Bancaire · Chiffrement SSL/TLS 256 bits
+              <td style="background:#F8FAFC;border-top:1px solid #E2E8F0;padding:14px 28px;text-align:center;font-size:11px;color:#54645F;">
+                BestCash Banque en Ligne · Chiffrement SSL/TLS 256 bits
               </td>
             </tr>
           </table>
@@ -96,22 +96,22 @@ export async function sendTransferOtpEmail(
   }
 
   const html = wrapBestCashEmail(`
-    <p style="margin:0 0 12px 0;font-size:15px;font-weight:700;color:#0B2520;">Bonjour ${params.fullName},</p>
+    <p style="margin:0 0 12px 0;font-size:15px;font-weight:700;color:#0F172A;">Bonjour ${params.fullName},</p>
     <p style="margin:0 0 20px 0;font-size:14px;line-height:1.6;color:#54645F;">
       Utilisez le code de sécurité ci-dessous pour confirmer votre virement BestCash :
     </p>
-    <div style="background:#0B2520;border:1px solid #C59F46;border-radius:10px;padding:18px;text-align:center;margin:0 0 20px 0;">
-      <div style="font-size:10px;text-transform:uppercase;letter-spacing:2px;color:#DEC073;font-weight:700;margin-bottom:6px;">
+    <div style="background:#0F172A;border:1px solid #2563EB;border-radius:10px;padding:18px;text-align:center;margin:0 0 20px 0;">
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:2px;color:#93C5FD;font-weight:700;margin-bottom:6px;">
         Code de sécurité (valable 5 min)
       </div>
       <div style="font-family:monospace;font-size:32px;font-weight:800;letter-spacing:10px;color:#FFFEFB;">
         ${params.code}
       </div>
     </div>
-    <table width="100%" cellpadding="0" cellspacing="0" style="background:#F9F6EF;border:1px solid #DFD8C8;border-radius:8px;padding:12px 14px;font-size:13px;margin-bottom:18px;">
+    <table width="100%" cellpadding="0" cellspacing="0" style="background:#F9F6EF;border:1px solid #E2E8F0;border-radius:8px;padding:12px 14px;font-size:13px;margin-bottom:18px;">
       <tr>
         <td style="color:#54645F;padding:4px 0;">Bénéficiaire</td>
-        <td align="right" style="font-weight:700;color:#0B2520;padding:4px 0;">${params.beneficiary}</td>
+        <td align="right" style="font-weight:700;color:#0F172A;padding:4px 0;">${params.beneficiary}</td>
       </tr>
       <tr>
         <td style="color:#54645F;padding:4px 0;">Montant</td>
@@ -150,14 +150,14 @@ export async function sendWelcomeAccountEmail(params: {
   }
 
   const html = wrapBestCashEmail(`
-    <p style="margin:0 0 12px 0;font-size:15px;font-weight:700;color:#0B2520;">Bienvenue chez BestCash, ${params.fullName}</p>
+    <p style="margin:0 0 12px 0;font-size:15px;font-weight:700;color:#0F172A;">Bienvenue chez BestCash, ${params.fullName}</p>
     <p style="margin:0 0 18px 0;font-size:14px;line-height:1.6;color:#54645F;">
       Votre compte bancaire privé et votre carte prépayée VISA BestCash ont été activés par votre gestionnaire.
     </p>
-    <table width="100%" cellpadding="0" cellspacing="0" style="background:#F9F6EF;border:1px solid #DFD8C8;border-radius:8px;padding:12px 14px;font-size:13px;margin-bottom:18px;">
-      <tr><td style="color:#54645F;padding:4px 0;">Identifiant</td><td align="right" style="font-weight:700;font-family:monospace;color:#0B2520;">${params.username}</td></tr>
-      <tr><td style="color:#54645F;padding:4px 0;">Numéro de compte</td><td align="right" style="font-weight:700;font-family:monospace;color:#0B2520;">${params.accountNumber}</td></tr>
-      <tr><td style="color:#54645F;padding:4px 0;">IBAN</td><td align="right" style="font-weight:700;font-family:monospace;color:#0B2520;">${params.iban}</td></tr>
+    <table width="100%" cellpadding="0" cellspacing="0" style="background:#F9F6EF;border:1px solid #E2E8F0;border-radius:8px;padding:12px 14px;font-size:13px;margin-bottom:18px;">
+      <tr><td style="color:#54645F;padding:4px 0;">Identifiant</td><td align="right" style="font-weight:700;font-family:monospace;color:#0F172A;">${params.username}</td></tr>
+      <tr><td style="color:#54645F;padding:4px 0;">Numéro de compte</td><td align="right" style="font-weight:700;font-family:monospace;color:#0F172A;">${params.accountNumber}</td></tr>
+      <tr><td style="color:#54645F;padding:4px 0;">IBAN</td><td align="right" style="font-weight:700;font-family:monospace;color:#0F172A;">${params.iban}</td></tr>
     </table>
     <p style="margin:0;font-size:12px;color:#54645F;">
       Connectez-vous sur votre espace client avec le mot de passe initial communiqué par votre conseiller.
@@ -197,7 +197,7 @@ export async function sendTransferDecisionEmail(params: {
 
   const approved = params.decision === "approved";
   const html = wrapBestCashEmail(`
-    <p style="margin:0 0 12px 0;font-size:15px;font-weight:700;color:#0B2520;">Bonjour ${params.fullName},</p>
+    <p style="margin:0 0 12px 0;font-size:15px;font-weight:700;color:#0F172A;">Bonjour ${params.fullName},</p>
     <p style="margin:0 0 18px 0;font-size:14px;line-height:1.6;color:#54645F;">
       Votre opération <strong>${params.reference}</strong> (${params.counterparty} — ${formattedAmount}) a été
       <strong style="color:${approved ? "#15803D" : "#B91C1C"};">${approved ? "validée et exécutée" : "rejetée"}</strong>.

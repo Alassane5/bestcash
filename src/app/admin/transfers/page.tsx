@@ -107,19 +107,19 @@ export default function AdminTransfersHistoryPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-[#141619] tracking-tight">
+            <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight">
               Historique des virements
             </h1>
-            <p className="text-sm text-[#575C63] mt-1">
+            <p className="text-sm text-[#475569] mt-1">
               Suivi global de tous les virements et opérations de l&apos;ensemble des comptes BestCash.
             </p>
           </div>
           <button
             type="button"
             onClick={exportCsv}
-            className="bg-[#141619] hover:bg-[#22262B] text-white text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl shadow-sm inline-flex items-center gap-2 self-start sm:self-auto cursor-pointer"
+            className="bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl shadow-sm inline-flex items-center gap-2 self-start sm:self-auto cursor-pointer"
           >
-            <Download className="w-4 h-4 text-[#DEC073]" />
+            <Download className="w-4 h-4 text-[#93C5FD]" />
             Exporter CSV ({filtered.length})
           </button>
         </div>
@@ -127,23 +127,23 @@ export default function AdminTransfersHistoryPage() {
         {/* Summary KPI Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="card-fintech rounded-2xl p-4">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#575C63]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
               Volume filtré
             </p>
-            <p className="mt-1 text-xl font-extrabold font-mono text-[#141619]">
+            <p className="mt-1 text-xl font-extrabold font-mono text-[#0F172A]">
               {maskMoney(totalVolume)}
             </p>
           </div>
           <div className="card-fintech rounded-2xl p-4">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#575C63]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
               En attente
             </p>
-            <p className="mt-1 text-xl font-extrabold font-mono text-[#B4340F]">
+            <p className="mt-1 text-xl font-extrabold font-mono text-[#1D4ED8]">
               {pendingCount}
             </p>
           </div>
           <div className="card-fintech rounded-2xl p-4">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#575C63]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
               Validés
             </p>
             <p className="mt-1 text-xl font-extrabold font-mono text-emerald-700">
@@ -151,7 +151,7 @@ export default function AdminTransfersHistoryPage() {
             </p>
           </div>
           <div className="card-fintech rounded-2xl p-4">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#575C63]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
               Rejetés
             </p>
             <p className="mt-1 text-xl font-extrabold font-mono text-red-600">
@@ -172,7 +172,7 @@ export default function AdminTransfersHistoryPage() {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Rechercher un client, bénéficiaire, IBAN, référence..."
                   aria-label="Rechercher dans l'historique des virements"
-                  className="w-full rounded-xl border border-slate-200 bg-[#F8F8F6] focus:bg-white pl-10 pr-4 py-2 text-sm text-[#141619]"
+                  className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white pl-10 pr-4 py-2 text-sm text-[#0F172A]"
                 />
               </div>
 
@@ -181,7 +181,7 @@ export default function AdminTransfersHistoryPage() {
                   aria-label="Filtrer par titulaire"
                   value={accountFilter}
                   onChange={(e) => setAccountFilter(e.target.value)}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#141619] cursor-pointer"
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#0F172A] cursor-pointer"
                 >
                   <option value="all">Tous les clients ({accounts.length})</option>
                   {accounts.map((acc) => (
@@ -195,7 +195,7 @@ export default function AdminTransfersHistoryPage() {
                   aria-label="Filtrer par sens"
                   value={directionFilter}
                   onChange={(e) => setDirectionFilter(e.target.value as typeof directionFilter)}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#141619] cursor-pointer"
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#0F172A] cursor-pointer"
                 >
                   <option value="all">Tous les types</option>
                   <option value="out">Virements sortants</option>
@@ -207,7 +207,7 @@ export default function AdminTransfersHistoryPage() {
                   aria-label="Filtrer par statut"
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#141619] cursor-pointer"
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#0F172A] cursor-pointer"
                 >
                   <option value="all">Tous les statuts</option>
                   <option value="pending">En attente</option>
@@ -224,7 +224,7 @@ export default function AdminTransfersHistoryPage() {
                       setDirectionFilter("all");
                       setStatusFilter("all");
                     }}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-[#B4340F] hover:text-[#932809] px-2 cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#1D4ED8] hover:text-[#1E40AF] px-2 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Réinitialiser
@@ -238,7 +238,7 @@ export default function AdminTransfersHistoryPage() {
           <div className="hidden lg:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#F8F8F6] border-b border-slate-200/80 text-[11px] font-extrabold uppercase tracking-wider text-[#575C63]">
+                <tr className="bg-[#F8FAFC] border-b border-slate-200/80 text-[11px] font-extrabold uppercase tracking-wider text-[#475569]">
                   <th className="py-3.5 px-6">Opération &amp; Contrepartie</th>
                   <th className="py-3.5 px-4">Titulaire</th>
                   <th className="py-3.5 px-4">Date &amp; Réf.</th>
@@ -254,7 +254,7 @@ export default function AdminTransfersHistoryPage() {
                   return (
                     <tr
                       key={tx.id}
-                      className="hover:bg-[#F8F8F6] transition-colors"
+                      className="hover:bg-[#F8FAFC] transition-colors"
                     >
                       <td className="py-4 px-6">
                         <button
@@ -268,7 +268,7 @@ export default function AdminTransfersHistoryPage() {
                                 ? "bg-indigo-50 text-indigo-700"
                                 : isPositive
                                 ? "bg-emerald-50 text-emerald-700"
-                                : "bg-orange-50 text-[#B4340F]"
+                                : "bg-orange-50 text-[#1D4ED8]"
                             }`}
                           >
                             {tx.type === "card_payment" ? (
@@ -280,26 +280,26 @@ export default function AdminTransfersHistoryPage() {
                             )}
                           </div>
                           <div>
-                            <p className="font-extrabold text-[#141619] group-hover:text-[#B4340F] transition-colors">
+                            <p className="font-extrabold text-[#0F172A] group-hover:text-[#1D4ED8] transition-colors">
                               {tx.counterparty}
                             </p>
-                            <p className="text-xs text-[#575C63]">{tx.label}</p>
+                            <p className="text-xs text-[#475569]">{tx.label}</p>
                           </div>
                         </button>
                       </td>
 
                       <td className="py-4 px-4">
-                        <p className="text-xs font-extrabold text-[#141619]">
+                        <p className="text-xs font-extrabold text-[#0F172A]">
                           {owner?.fullName ?? "—"}
                         </p>
-                        <p className="text-[11px] font-mono text-[#575C63]">
+                        <p className="text-[11px] font-mono text-[#475569]">
                           {owner?.accountNumber ?? ""}
                         </p>
                       </td>
 
                       <td className="py-4 px-4">
-                        <p className="text-xs font-semibold text-[#141619]">{tx.date}</p>
-                        <p className="text-[11px] font-mono text-[#575C63]">{tx.reference}</p>
+                        <p className="text-xs font-semibold text-[#0F172A]">{tx.date}</p>
+                        <p className="text-[11px] font-mono text-[#475569]">{tx.reference}</p>
                       </td>
 
                       <td className="py-4 px-4">
@@ -357,7 +357,7 @@ export default function AdminTransfersHistoryPage() {
                                   "Rejeté depuis l'historique admin"
                                 )
                               }
-                              className="inline-flex items-center gap-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-[#141619] px-2.5 py-1.5 text-xs font-bold cursor-pointer"
+                              className="inline-flex items-center gap-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-[#0F172A] px-2.5 py-1.5 text-xs font-bold cursor-pointer"
                             >
                               <X className="w-3.5 h-3.5" />
                               Rejeter
@@ -367,7 +367,7 @@ export default function AdminTransfersHistoryPage() {
                           <button
                             type="button"
                             onClick={() => setSelectedTx(tx)}
-                            className="text-xs font-bold text-[#575C63] hover:text-[#141619] underline cursor-pointer"
+                            className="text-xs font-bold text-[#475569] hover:text-[#0F172A] underline cursor-pointer"
                           >
                             Détail
                           </button>
@@ -393,10 +393,10 @@ export default function AdminTransfersHistoryPage() {
                       onClick={() => setSelectedTx(tx)}
                       className="text-left min-w-0 cursor-pointer"
                     >
-                      <p className="text-sm font-extrabold text-[#141619] truncate">
+                      <p className="text-sm font-extrabold text-[#0F172A] truncate">
                         {tx.counterparty}
                       </p>
-                      <p className="text-xs text-[#575C63]">
+                      <p className="text-xs text-[#475569]">
                         {owner?.fullName} · {tx.date}
                       </p>
                     </button>
@@ -424,13 +424,13 @@ export default function AdminTransfersHistoryPage() {
                           onClick={() =>
                             updateTransactionStatus(tx.id, "rejected", "Rejeté depuis l'historique")
                           }
-                          className="rounded-lg bg-slate-200 text-[#141619] px-2.5 py-1 text-xs font-bold cursor-pointer"
+                          className="rounded-lg bg-slate-200 text-[#0F172A] px-2.5 py-1 text-xs font-bold cursor-pointer"
                         >
                           Rejeter
                         </button>
                       </div>
                     ) : (
-                      <span className="text-[11px] font-bold text-[#575C63]">
+                      <span className="text-[11px] font-bold text-[#475569]">
                         {tx.status === "approved" ? "Validée" : "Rejetée"}
                       </span>
                     )}
@@ -441,7 +441,7 @@ export default function AdminTransfersHistoryPage() {
           </div>
 
           {filtered.length === 0 && (
-            <div className="py-12 text-center text-sm text-[#575C63]">
+            <div className="py-12 text-center text-sm text-[#475569]">
               Aucun virement ne correspond à ces critères.
             </div>
           )}

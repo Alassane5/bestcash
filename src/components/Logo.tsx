@@ -24,21 +24,21 @@ export function BestCashLogo({
     <div className="inline-flex items-center select-none">
       <div className="flex flex-col leading-none">
         <span
-          className={`font-display ${titleClass} font-bold tracking-[0.06em] ${
-            variant === "light" ? "text-[#FFFFFF]" : "text-[#141619]"
+          className={`font-display ${titleClass} font-extrabold tracking-tight ${
+            variant === "light" ? "text-white" : "text-[#0F172A]"
           }`}
         >
-          BEST<span className="text-[#B58D34]">CASH</span>
+          BEST<span className={variant === "light" ? "text-[#60A5FA]" : "text-[#1D4ED8]"}>CASH</span>
         </span>
         {showSubtitle && (
           <span
-            className={`text-[9px] font-semibold tracking-[0.26em] mt-1 whitespace-nowrap ${
+            className={`text-[10px] font-medium tracking-[0.18em] mt-1 whitespace-nowrap ${
               size === "sm" ? "hidden sm:block" : ""
             } ${
-              variant === "light" ? "text-[#E8D59E]/85" : "text-[#575C63]"
+              variant === "light" ? "text-slate-300" : "text-slate-500"
             }`}
           >
-            MAISON BANCAIRE
+            BANQUE EN LIGNE
           </span>
         )}
       </div>

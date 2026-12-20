@@ -15,7 +15,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr" className="h-full antialiased">
-      <body className="min-h-full bg-[#F6F6F4] text-[#141619] font-sans selection:bg-[#141619]/10 selection:text-[#141619]">
+      <body className="min-h-full bg-[#F8FAFC] text-[#0F172A] font-sans selection:bg-[#1D4ED8]/15 selection:text-[#0F172A]">
         <BestCashProvider>{children}</BestCashProvider>
       </body>
     </html>

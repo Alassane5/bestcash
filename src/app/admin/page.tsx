@@ -152,12 +152,12 @@ export default function AdminDashboardPage() {
     <AppShell mode="admin">
       <div className="space-y-6">
         {/* Header + Quick Shortcuts */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-[#E2E2DD]">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-[#141619] tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">
               Tableau de bord
             </h1>
-            <p className="hidden sm:block text-sm text-[#575C63] mt-0.5">
+            <p className="hidden sm:block text-sm text-[#475569] mt-0.5">
               Supervision des encours, validations de virements et gestion des comptes clients.
             </p>
           </div>
@@ -165,16 +165,16 @@ export default function AdminDashboardPage() {
           <div className="hidden lg:flex flex-wrap items-center gap-2">
             <Link
               href="/admin/users"
-              className="rounded-md border border-[#D4D4CE] bg-white hover:bg-[#F6F6F4] text-[#141619] text-xs font-semibold px-3.5 py-2 inline-flex items-center gap-2 transition-colors"
+              className="rounded-md border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-semibold px-3.5 py-2 inline-flex items-center gap-2 transition-colors"
             >
-              <Users className="w-3.5 h-3.5 text-[#575C63]" />
+              <Users className="w-3.5 h-3.5 text-[#475569]" />
               Utilisateurs ({accounts.length})
             </Link>
             <Link
               href="/admin/transfers"
-              className="rounded-md border border-[#D4D4CE] bg-white hover:bg-[#F6F6F4] text-[#141619] text-xs font-semibold px-3.5 py-2 inline-flex items-center gap-2 transition-colors"
+              className="rounded-md border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-semibold px-3.5 py-2 inline-flex items-center gap-2 transition-colors"
             >
-              <History className="w-3.5 h-3.5 text-[#575C63]" />
+              <History className="w-3.5 h-3.5 text-[#475569]" />
               Historique virements
             </Link>
             <Link
@@ -188,64 +188,64 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Unified Institutional Metrics Strip (Mercury / Swiss Bank style — zero pastel icon cards) */}
-        <div className="bg-white border border-[#E2E2DD] rounded-lg grid grid-cols-2 xl:grid-cols-4 divide-y xl:divide-y-0 divide-x divide-[#E2E2DD]">
+        <div className="bg-white border border-[#E2E8F0] rounded-lg grid grid-cols-2 xl:grid-cols-4 divide-y xl:divide-y-0 divide-x divide-[#E2E8F0]">
           <div className="p-4 sm:p-5">
-            <p className="text-xs font-medium text-[#575C63]">Encours total géré</p>
-            <p className="mt-1.5 text-lg sm:text-2xl font-bold font-mono text-[#141619] truncate">
+            <p className="text-xs font-medium text-[#475569]">Encours total géré</p>
+            <p className="mt-1.5 text-lg sm:text-2xl font-bold font-mono text-[#0F172A] truncate">
               {maskMoney(totalAum)}
             </p>
-            <p className="text-[11px] text-[#575C63] mt-1">
+            <p className="text-[11px] text-[#475569] mt-1">
               {accounts.length} compte{accounts.length > 1 ? "s" : ""} client{accounts.length > 1 ? "s" : ""}
             </p>
           </div>
 
           <div className="p-4 sm:p-5">
-            <p className="text-xs font-medium text-[#575C63]">Comptes actifs</p>
-            <p className="mt-1.5 text-lg sm:text-2xl font-bold font-mono text-[#141619]">
+            <p className="text-xs font-medium text-[#475569]">Comptes actifs</p>
+            <p className="mt-1.5 text-lg sm:text-2xl font-bold font-mono text-[#0F172A]">
               {activeAccountsCount}
-              <span className="text-sm font-normal text-[#575C63]"> / {accounts.length}</span>
+              <span className="text-sm font-normal text-[#475569]"> / {accounts.length}</span>
             </p>
-            <p className="text-[11px] text-[#575C63] mt-1">
+            <p className="text-[11px] text-[#475569] mt-1">
               {accounts.length - activeAccountsCount} suspendu{accounts.length - activeAccountsCount > 1 ? "s" : ""}
             </p>
           </div>
 
           <div className="p-4 sm:p-5">
-            <p className="text-xs font-medium text-[#575C63]">Validations en attente</p>
-            <p className="mt-1.5 text-lg sm:text-2xl font-bold font-mono text-[#B4340F]">
+            <p className="text-xs font-medium text-[#475569]">Validations en attente</p>
+            <p className="mt-1.5 text-lg sm:text-2xl font-bold font-mono text-[#1D4ED8]">
               {globalPendingCount}
             </p>
-            <p className="text-[11px] text-[#575C63] mt-1">Virements &amp; cartes</p>
+            <p className="text-[11px] text-[#475569] mt-1">Virements &amp; cartes</p>
           </div>
 
           <div className="p-4 sm:p-5">
-            <p className="text-xs font-medium text-[#575C63]">Volume validé</p>
-            <p className="mt-1.5 text-lg sm:text-2xl font-bold font-mono text-[#141619] truncate">
+            <p className="text-xs font-medium text-[#475569]">Volume validé</p>
+            <p className="mt-1.5 text-lg sm:text-2xl font-bold font-mono text-[#0F172A] truncate">
               {maskMoney(approvedVolume)}
             </p>
-            <p className="text-[11px] text-[#575C63] mt-1">Opérations exécutées</p>
+            <p className="text-[11px] text-[#475569] mt-1">Opérations exécutées</p>
           </div>
         </div>
 
         {/* Admin OTP Transfer Codes Panel */}
         <section className="card-fintech rounded-2xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#E2E2DD] flex flex-wrap items-center justify-between gap-3 bg-[#FAF9F6]">
+          <div className="px-5 py-4 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3 bg-[#F8FAFC]">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#141619] text-[#DEC073] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-[#0F172A] text-[#93C5FD] flex items-center justify-center shrink-0">
                 <KeyRound className="w-4.5 h-4.5" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-sm font-extrabold text-[#141619]">
+                  <h2 className="text-sm font-extrabold text-[#0F172A]">
                     Codes de validation virement (OTP)
                   </h2>
                   {activeOtpCount > 0 && (
-                    <span className="inline-flex items-center rounded-full bg-[#B4340F] text-white text-[11px] font-bold px-2 py-0.5">
+                    <span className="inline-flex items-center rounded-full bg-[#1D4ED8] text-white text-[11px] font-bold px-2 py-0.5">
                       {activeOtpCount} actif{activeOtpCount > 1 ? "s" : ""}
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-[#575C63]">
+                <p className="text-xs text-[#475569]">
                   Codes générés par les clients à transmettre manuellement pour confirmer leurs virements.
                 </p>
               </div>
@@ -255,7 +255,7 @@ export default function AdminDashboardPage() {
               type="button"
               onClick={handleRefreshOtps}
               disabled={refreshingOtps}
-              className="rounded-lg border border-[#D4D4CE] bg-white hover:bg-[#F6F6F4] text-[#141619] text-xs font-semibold px-3 py-1.5 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              className="rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-semibold px-3 py-1.5 inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${refreshingOtps ? "animate-spin" : ""}`} />
               Actualiser
@@ -264,7 +264,7 @@ export default function AdminDashboardPage() {
 
           <div className="p-4 sm:p-5">
             {otpCodes.length === 0 ? (
-              <p className="text-xs text-[#575C63] text-center py-4">
+              <p className="text-xs text-[#475569] text-center py-4">
                 Aucun code de validation demandé pour le moment. Lorsqu&apos;un client initie un virement, son code apparaîtra ici.
               </p>
             ) : (
@@ -279,16 +279,16 @@ export default function AdminDashboardPage() {
                       key={otp.id}
                       className={`rounded-xl border p-4 flex flex-col justify-between gap-3 transition-colors ${
                         isActive
-                          ? "border-[#B8923A] bg-amber-50/40"
-                          : "border-[#E2E2DD] bg-white opacity-75"
+                          ? "border-[#2563EB]/50 bg-blue-50/40"
+                          : "border-[#E2E8F0] bg-white opacity-75"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="text-xs font-extrabold text-[#141619] truncate">
+                          <p className="text-xs font-extrabold text-[#0F172A] truncate">
                             {otp.fullName}
                           </p>
-                          <p className="text-[11px] font-mono text-[#575C63] truncate">
+                          <p className="text-[11px] font-mono text-[#475569] truncate">
                             {otp.accountNumber}
                           </p>
                         </div>
@@ -310,12 +310,12 @@ export default function AdminDashboardPage() {
                       </div>
 
                       {(otp.beneficiary || otp.amount != null) && (
-                        <div className="text-[11px] text-[#575C63] bg-white/80 rounded-lg border border-[#E2E2DD] px-2.5 py-1.5 flex items-center justify-between gap-2">
-                          <span className="truncate font-medium text-[#141619]">
+                        <div className="text-[11px] text-[#475569] bg-white/80 rounded-lg border border-[#E2E8F0] px-2.5 py-1.5 flex items-center justify-between gap-2">
+                          <span className="truncate font-medium text-[#0F172A]">
                             {otp.beneficiary || "Virement"}
                           </span>
                           {otp.amount != null && (
-                            <span className="font-mono font-bold text-[#B4340F] shrink-0">
+                            <span className="font-mono font-bold text-[#1D4ED8] shrink-0">
                               {formatCurrency(
                                 otp.amount,
                                 locale,
@@ -327,17 +327,17 @@ export default function AdminDashboardPage() {
                       )}
 
                       <div className="flex items-center justify-between gap-2 pt-1">
-                        <span className="font-mono text-xl font-extrabold tracking-[0.25em] text-[#141619]">
+                        <span className="font-mono text-xl font-extrabold tracking-[0.25em] text-[#0F172A]">
                           {otp.code}
                         </span>
                         <button
                           type="button"
                           onClick={() => handleCopyOtp(otp.id, otp.code)}
-                          className="rounded-lg bg-[#141619] hover:bg-[#2A2E33] text-white text-xs font-semibold px-3 py-1.5 inline-flex items-center gap-1.5 cursor-pointer"
+                          className="rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold px-3 py-1.5 inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           {copiedOtpId === otp.id ? (
                             <>
-                              <Check className="w-3.5 h-3.5 text-[#DEC073]" />
+                              <Check className="w-3.5 h-3.5 text-[#93C5FD]" />
                               Copié
                             </>
                           ) : (
@@ -361,10 +361,10 @@ export default function AdminDashboardPage() {
           {/* Left 7 cols: Balance Management & Chart */}
           <section id="balance-mgmt" className="xl:col-span-7 card-fintech rounded-2xl overflow-hidden">
             {/* Institutional Navy Balance Header */}
-            <div className="bg-navy-sidebar text-white p-6 border-b border-[#C5A24D]/30">
+            <div className="bg-navy-sidebar text-white p-6 border-b border-[#2563EB]/30">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#DEC073]">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#93C5FD]">
                     {t(locale, "navBalanceMgmt")} · Compte piloté
                   </p>
                   <p className="mt-1 text-3xl sm:text-4xl font-bold font-display tracking-tight text-white">
@@ -372,7 +372,7 @@ export default function AdminDashboardPage() {
                   </p>
                   <p className="mt-1.5 text-xs text-slate-300 font-medium">
                     {activeAccount.fullName} ·{" "}
-                    <span className="font-mono text-[#E8D59E]">{activeAccount.accountNumber}</span>
+                    <span className="font-mono text-[#BFDBFE]">{activeAccount.accountNumber}</span>
                   </p>
                 </div>
 
@@ -395,13 +395,13 @@ export default function AdminDashboardPage() {
 
             {/* Credit / Debit Action Bar */}
             <div className="p-6 space-y-6">
-              <div className="rounded-2xl bg-[#F8F8F6] border border-slate-200/80 p-4 space-y-3.5">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-[#141619]">
+              <div className="rounded-2xl bg-[#F8FAFC] border border-slate-200/80 p-4 space-y-3.5">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-[#0F172A]">
                   Opération directe sur le solde
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="adm-amount" className="block text-[11px] font-bold text-[#575C63] mb-1">
+                    <label htmlFor="adm-amount" className="block text-[11px] font-bold text-[#475569] mb-1">
                       Montant ({activeAccount.currency || "EUR"})
                     </label>
                     <input
@@ -412,11 +412,11 @@ export default function AdminDashboardPage() {
                       step="50"
                       value={adjustAmount}
                       onChange={(e) => setAdjustAmount(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-mono font-bold text-[#141619]"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-mono font-bold text-[#0F172A]"
                     />
                   </div>
                   <div>
-                    <label htmlFor="adm-note" className="block text-[11px] font-bold text-[#575C63] mb-1">
+                    <label htmlFor="adm-note" className="block text-[11px] font-bold text-[#475569] mb-1">
                       Motif / Libellé (optionnel)
                     </label>
                     <input
@@ -425,7 +425,7 @@ export default function AdminDashboardPage() {
                       value={adjustNote}
                       onChange={(e) => setAdjustNote(e.target.value)}
                       placeholder="Ex : Dépôt agence, régularisation..."
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#141619]"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0F172A]"
                     />
                   </div>
                 </div>
@@ -454,15 +454,15 @@ export default function AdminDashboardPage() {
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                   <div>
-                    <h2 className="text-base font-extrabold text-[#141619]">
+                    <h2 className="text-base font-extrabold text-[#0F172A]">
                       {t(locale, "balanceHistory")}
                     </h2>
-                    <p className="text-xs text-[#575C63]">
+                    <p className="text-xs text-[#475569]">
                       Évolution du solde du compte sélectionné
                     </p>
                   </div>
                   <div className="inline-flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-[#B8923A]" aria-hidden="true" />
+                    <Calendar className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
                     <label htmlFor="adm-period" className="sr-only">
                       Période
                     </label>
@@ -470,7 +470,7 @@ export default function AdminDashboardPage() {
                       id="adm-period"
                       value={period}
                       onChange={(e) => setPeriod(e.target.value as PeriodKey)}
-                      className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-[#141619] cursor-pointer"
+                      className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-[#0F172A] cursor-pointer"
                     >
                       <option value="7d">{t(locale, "period7d")}</option>
                       <option value="30d">{t(locale, "period30d")}</option>
@@ -496,7 +496,7 @@ export default function AdminDashboardPage() {
           <section id="validation" className="xl:col-span-5 card-fintech rounded-2xl p-6 space-y-4">
             <div className="pb-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-base font-bold text-[#141619]">
+                <h2 className="text-base font-bold text-[#0F172A]">
                   {t(locale, "navValidation")}
                 </h2>
               </div>
@@ -507,8 +507,8 @@ export default function AdminDashboardPage() {
                   onClick={() => setTxFilter("pending")}
                   className={`px-2.5 py-1 rounded-lg cursor-pointer transition-colors ${
                     txFilter === "pending"
-                      ? "bg-[#141619] text-white"
-                      : "text-[#575C63] hover:text-[#141619]"
+                      ? "bg-[#0F172A] text-white"
+                      : "text-[#475569] hover:text-[#0F172A]"
                   }`}
                 >
                   En attente ({pendingCount})
@@ -518,8 +518,8 @@ export default function AdminDashboardPage() {
                   onClick={() => setTxFilter("all")}
                   className={`px-2.5 py-1 rounded-lg cursor-pointer transition-colors ${
                     txFilter === "all"
-                      ? "bg-[#141619] text-white"
-                      : "text-[#575C63] hover:text-[#141619]"
+                      ? "bg-[#0F172A] text-white"
+                      : "text-[#475569] hover:text-[#0F172A]"
                   }`}
                 >
                   Toutes
@@ -530,10 +530,10 @@ export default function AdminDashboardPage() {
             {displayedTxs.length === 0 ? (
               <div className="py-12 text-center space-y-2">
                 <CheckCircle2 className="w-11 h-11 text-emerald-500 mx-auto" />
-                <p className="text-sm font-bold text-[#141619]">
+                <p className="text-sm font-bold text-[#0F172A]">
                   Aucune transaction en attente
                 </p>
-                <p className="text-xs text-[#575C63]">
+                <p className="text-xs text-[#475569]">
                   Toutes les opérations de ce compte ont été traitées.
                 </p>
               </div>
@@ -544,7 +544,7 @@ export default function AdminDashboardPage() {
                   return (
                     <article
                       key={tx.id}
-                      className="rounded-xl border border-slate-200/80 bg-[#FAFAFA] p-4 space-y-3 hover:border-[#B8923A]/60 transition-colors"
+                      className="rounded-xl border border-slate-200/80 bg-[#FAFAFA] p-4 space-y-3 hover:border-[#2563EB]/60 transition-colors"
                     >
                       <div className="flex items-start gap-3">
                         <div
@@ -552,8 +552,8 @@ export default function AdminDashboardPage() {
                             tx.type === "card_payment"
                               ? "bg-indigo-600 text-white"
                               : isPositive
-                              ? "bg-[#141619] text-[#DEC073]"
-                              : "bg-[#B4340F] text-white"
+                              ? "bg-[#0F172A] text-[#93C5FD]"
+                              : "bg-[#1D4ED8] text-white"
                           }`}
                         >
                           {tx.type === "card_payment" ? (
@@ -567,7 +567,7 @@ export default function AdminDashboardPage() {
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-2">
-                            <p className="text-sm font-extrabold text-[#141619] leading-snug">
+                            <p className="text-sm font-extrabold text-[#0F172A] leading-snug">
                               {tx.label}
                             </p>
                             <span
@@ -578,7 +578,7 @@ export default function AdminDashboardPage() {
                               {maskMoney(tx.amount, true, activeAccount.currency || "EUR")}
                             </span>
                           </div>
-                          <p className="text-xs font-semibold text-[#575C63] truncate mt-0.5">
+                          <p className="text-xs font-semibold text-[#475569] truncate mt-0.5">
                             {isPositive ? "De :" : "Vers :"} {tx.counterparty}
                           </p>
                           <p className="text-[11px] text-slate-500 mt-0.5">
@@ -596,7 +596,7 @@ export default function AdminDashboardPage() {
                         <span
                           className={`inline-flex items-center gap-1 text-[11px] font-bold ${
                             tx.status === "pending"
-                              ? "text-[#B4340F]"
+                              ? "text-[#1D4ED8]"
                               : tx.status === "approved"
                               ? "text-emerald-700"
                               : "text-red-600"
@@ -632,7 +632,7 @@ export default function AdminDashboardPage() {
                                 setRejectingTx(tx);
                                 setRejectionReason(REJECTION_PRESETS[0]);
                               }}
-                              className="inline-flex items-center gap-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-[#141619] px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-[#0F172A] px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer"
                             >
                               <X className="w-3.5 h-3.5" />
                               {t(locale, "reject")}
@@ -649,7 +649,7 @@ export default function AdminDashboardPage() {
             <div className="pt-2 border-t border-slate-100 flex justify-end">
               <Link
                 href="/admin/transfers"
-                className="text-xs font-extrabold text-[#B4340F] hover:text-[#932809] inline-flex items-center gap-1"
+                className="text-xs font-extrabold text-[#1D4ED8] hover:text-[#1E40AF] inline-flex items-center gap-1"
               >
                 Voir tout l&apos;historique des virements
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -664,10 +664,10 @@ export default function AdminDashboardPage() {
           <section className="xl:col-span-7 card-fintech rounded-2xl overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-extrabold text-[#141619]">
+                <h2 className="text-base font-extrabold text-[#0F172A]">
                   Comptes clients ({filteredClients.length})
                 </h2>
-                <p className="text-xs text-[#575C63]">
+                <p className="text-xs text-[#475569]">
                   Sélectionnez un titulaire pour piloter son solde et ses validations
                 </p>
               </div>
@@ -680,12 +680,12 @@ export default function AdminDashboardPage() {
                     onChange={(e) => setClientQuery(e.target.value)}
                     placeholder="Filtrer un client..."
                     aria-label="Filtrer les comptes clients"
-                    className="w-full rounded-xl border border-slate-200 bg-[#F8F8F6] pl-9 pr-3 py-1.5 text-xs text-[#141619]"
+                    className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] pl-9 pr-3 py-1.5 text-xs text-[#0F172A]"
                   />
                 </div>
                 <Link
                   href="/admin/users"
-                  className="shrink-0 text-xs font-extrabold text-[#B4340F] hover:text-[#932809]"
+                  className="shrink-0 text-xs font-extrabold text-[#1D4ED8] hover:text-[#1E40AF]"
                 >
                   Tout voir →
                 </Link>
@@ -703,26 +703,26 @@ export default function AdminDashboardPage() {
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-full bg-[#141619] text-[#DEC073] font-extrabold text-xs flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-full bg-[#0F172A] text-[#93C5FD] font-extrabold text-xs flex items-center justify-center shrink-0">
                         {acc.fullName.charAt(0)}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-extrabold text-[#141619] truncate flex items-center gap-2">
+                        <p className="text-sm font-extrabold text-[#0F172A] truncate flex items-center gap-2">
                           {acc.fullName}
                           {isSelected && (
-                            <span className="rounded-full bg-[#B4340F]/15 text-[#B4340F] px-2 py-0.5 text-[10px] font-extrabold">
+                            <span className="rounded-full bg-[#1D4ED8]/15 text-[#1D4ED8] px-2 py-0.5 text-[10px] font-extrabold">
                               Sélectionné
                             </span>
                           )}
                         </p>
-                        <p className="text-xs text-[#575C63] font-mono truncate">
+                        <p className="text-xs text-[#475569] font-mono truncate">
                           {acc.accountNumber} · @{acc.username}
                         </p>
                       </div>
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3">
-                      <span className="font-mono text-sm font-extrabold text-[#141619]">
+                      <span className="font-mono text-sm font-extrabold text-[#0F172A]">
                         {maskMoney(acc.balance, false, acc.currency || "EUR")}
                       </span>
                       <span
@@ -739,7 +739,7 @@ export default function AdminDashboardPage() {
                           <button
                             type="button"
                             onClick={() => setActiveAccountId(acc.id)}
-                            className="rounded-lg bg-[#141619] hover:bg-[#22262B] text-white px-2.5 py-1.5 text-[11px] font-bold cursor-pointer"
+                            className="rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white px-2.5 py-1.5 text-[11px] font-bold cursor-pointer"
                           >
                             Piloter
                           </button>
@@ -749,7 +749,7 @@ export default function AdminDashboardPage() {
                           onClick={() => toggleAccountStatus(acc.id)}
                           title={acc.status === "active" ? "Suspendre le compte" : "Réactiver le compte"}
                           aria-label={acc.status === "active" ? `Suspendre ${acc.fullName}` : `Réactiver ${acc.fullName}`}
-                          className="rounded-lg border border-slate-200 hover:border-red-300 p-1.5 text-[#575C63] hover:text-red-600 cursor-pointer"
+                          className="rounded-lg border border-slate-200 hover:border-red-300 p-1.5 text-[#475569] hover:text-red-600 cursor-pointer"
                         >
                           <Power className="w-3.5 h-3.5" />
                         </button>
@@ -765,10 +765,10 @@ export default function AdminDashboardPage() {
           <section className="xl:col-span-5 card-fintech rounded-2xl overflow-hidden flex flex-col">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <FileText className="w-4.5 h-4.5 text-[#B8923A]" />
-                <h2 className="text-base font-extrabold text-[#141619]">Journal d&apos;audit</h2>
+                <FileText className="w-4.5 h-4.5 text-[#2563EB]" />
+                <h2 className="text-base font-extrabold text-[#0F172A]">Journal d&apos;audit</h2>
               </div>
-              <span className="text-[11px] font-bold text-[#575C63]">
+              <span className="text-[11px] font-bold text-[#475569]">
                 {auditLogs.length} entrée{auditLogs.length > 1 ? "s" : ""}
               </span>
             </div>
@@ -776,21 +776,21 @@ export default function AdminDashboardPage() {
               {auditLogs.map((log) => (
                 <div key={log.id} className="px-5 py-3.5 text-xs space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-extrabold text-[#141619] flex items-center gap-1.5">
+                    <span className="font-extrabold text-[#0F172A] flex items-center gap-1.5">
                       <span
                         className={`w-2 h-2 rounded-full ${
                           log.severity === "success"
                             ? "bg-emerald-500"
                             : log.severity === "warning"
-                            ? "bg-[#B4340F]"
-                            : "bg-[#B8923A]"
+                            ? "bg-[#1D4ED8]"
+                            : "bg-[#2563EB]"
                         }`}
                       />
                       {log.action}
                     </span>
                     <span className="text-[10.5px] font-mono text-slate-400">{log.timestamp}</span>
                   </div>
-                  <p className="text-[#575C63] leading-relaxed">{log.details}</p>
+                  <p className="text-[#475569] leading-relaxed">{log.details}</p>
                 </div>
               ))}
             </div>
@@ -807,7 +807,7 @@ export default function AdminDashboardPage() {
           aria-labelledby="reject-modal-title"
         >
           <div
-            className="fixed inset-0 bg-[#0E1012]/70 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#0F172A]/70 backdrop-blur-xs"
             onClick={() => setRejectingTx(null)}
           />
           <form
@@ -828,9 +828,9 @@ export default function AdminDashboardPage() {
               </button>
             </div>
             <div className="p-6 space-y-4">
-              <p className="text-xs text-[#575C63]">
+              <p className="text-xs text-[#475569]">
                 Indiquez le motif du rejet pour{" "}
-                <strong className="text-[#141619]">{rejectingTx.counterparty}</strong> (transmis au client et enregistré dans le journal d&apos;audit) :
+                <strong className="text-[#0F172A]">{rejectingTx.counterparty}</strong> (transmis au client et enregistré dans le journal d&apos;audit) :
               </p>
 
               <div className="flex flex-wrap gap-1.5">
@@ -841,8 +841,8 @@ export default function AdminDashboardPage() {
                     onClick={() => setRejectionReason(preset)}
                     className={`rounded-full px-3 py-1 text-[11px] font-bold border transition-colors cursor-pointer ${
                       rejectionReason === preset
-                        ? "bg-[#141619] text-white border-[#141619]"
-                        : "bg-slate-50 text-[#575C63] border-slate-200 hover:border-[#B8923A]"
+                        ? "bg-[#0F172A] text-white border-[#0F172A]"
+                        : "bg-slate-50 text-[#475569] border-slate-200 hover:border-[#2563EB]"
                     }`}
                   >
                     {preset}
@@ -855,14 +855,14 @@ export default function AdminDashboardPage() {
                 required
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-[#141619]"
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-[#0F172A]"
               />
 
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setRejectingTx(null)}
-                  className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-[#141619] cursor-pointer"
+                  className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-[#0F172A] cursor-pointer"
                 >
                   Annuler
                 </button>

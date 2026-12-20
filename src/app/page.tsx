@@ -100,10 +100,10 @@ export default function ClientDashboardPage() {
           <section className="order-2 xl:order-1 xl:col-span-2 card-fintech rounded-xl p-6 sm:p-7 flex flex-col justify-between gap-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#575C63]">
+                <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#475569]">
                   {t(locale, "currentBalance")}
                 </p>
-                <p className="mt-2 text-4xl sm:text-5xl font-bold tracking-tight text-[#141619] font-display">
+                <p className="mt-2 text-4xl sm:text-5xl font-bold tracking-tight text-[#0F172A] font-display">
                   {maskMoney(activeAccount.balance)}
                 </p>
                 <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs font-semibold text-emerald-700">
@@ -111,7 +111,7 @@ export default function ClientDashboardPage() {
                     <TrendingUp className="w-3.5 h-3.5" />
                     +2,8 % sur 30 jours
                   </span>
-                  <span className="text-[#575C63]">
+                  <span className="text-[#475569]">
                     · Compte {activeAccount.status === "active" ? "Actif" : "Désactivé"}
                   </span>
                 </div>
@@ -120,16 +120,16 @@ export default function ClientDashboardPage() {
               <div className="flex flex-wrap items-center gap-2.5">
                 <Link
                   href="/transfer"
-                  className="bg-orange-cta text-white text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl shadow-md shadow-[#B4340F]/25 inline-flex items-center gap-2 transition-all"
+                  className="bg-orange-cta text-white text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl shadow-md shadow-[#1D4ED8]/25 inline-flex items-center gap-2 transition-all"
                 >
                   <Send className="w-4 h-4" />
                   {t(locale, "navTransfer")}
                 </Link>
                 <Link
                   href="/account"
-                  className="bg-[#141619] hover:bg-[#22262B] text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl inline-flex items-center gap-2 transition-colors"
+                  className="bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl inline-flex items-center gap-2 transition-colors"
                 >
-                  <SlidersHorizontal className="w-4 h-4 text-[#DEC073]" />
+                  <SlidersHorizontal className="w-4 h-4 text-[#93C5FD]" />
                   {t(locale, "navManageAccount")}
                 </Link>
               </div>
@@ -137,27 +137,27 @@ export default function ClientDashboardPage() {
 
             {/* KPI Strip */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-slate-100 relative z-10">
-              <div className="rounded-xl bg-[#F8F8F6] border border-slate-200/70 p-3.5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#575C63]">
+              <div className="rounded-xl bg-[#F8FAFC] border border-slate-200/70 p-3.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
                   Entrées récentes
                 </p>
                 <p className="mt-1 text-lg font-extrabold text-emerald-700 font-mono">
                   {hideBalances ? "••• •••,••" : `+${formatCurrency(totalIn, locale, cur)}`}
                 </p>
               </div>
-              <div className="rounded-xl bg-[#F8F8F6] border border-slate-200/70 p-3.5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#575C63]">
+              <div className="rounded-xl bg-[#F8FAFC] border border-slate-200/70 p-3.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
                   Sorties récentes
                 </p>
-                <p className="mt-1 text-lg font-extrabold text-[#141619] font-mono">
+                <p className="mt-1 text-lg font-extrabold text-[#0F172A] font-mono">
                   {hideBalances ? "••• •••,••" : `-${formatCurrency(totalOut, locale, cur)}`}
                 </p>
               </div>
-              <div className="rounded-xl bg-[#F8F8F6] border border-slate-200/70 p-3.5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#575C63]">
+              <div className="rounded-xl bg-[#F8FAFC] border border-slate-200/70 p-3.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
                   En attente de validation
                 </p>
-                <p className="mt-1 text-lg font-extrabold text-[#B4340F] font-mono">
+                <p className="mt-1 text-lg font-extrabold text-[#1D4ED8] font-mono">
                   {pendingCount} opération{pendingCount > 1 ? "s" : ""}
                 </p>
               </div>
@@ -174,16 +174,16 @@ export default function ClientDashboardPage() {
         <section className="card-fintech rounded-2xl p-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
             <div>
-              <h2 className="text-lg font-extrabold text-[#141619]">
+              <h2 className="text-lg font-extrabold text-[#0F172A]">
                 {t(locale, "balanceHistory")}
               </h2>
-              <p className="text-xs text-[#575C63] mt-0.5">
+              <p className="text-xs text-[#475569] mt-0.5">
                 {t(locale, "selectPeriod")}
               </p>
             </div>
 
             <div className="inline-flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-[#B8923A]" aria-hidden="true" />
+              <Calendar className="w-4 h-4 text-[#2563EB]" aria-hidden="true" />
               <label htmlFor="period-select" className="sr-only">
                 Période
               </label>
@@ -191,7 +191,7 @@ export default function ClientDashboardPage() {
                 id="period-select"
                 value={period}
                 onChange={(e) => setPeriod(e.target.value as PeriodKey)}
-                className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-[#141619] cursor-pointer hover:border-[#B8923A] transition-colors"
+                className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-[#0F172A] cursor-pointer hover:border-[#2563EB] transition-colors"
               >
                 <option value="7d">{t(locale, "period7d")}</option>
                 <option value="30d">{t(locale, "period30d")}</option>
@@ -211,10 +211,10 @@ export default function ClientDashboardPage() {
           <div className="px-6 py-5 border-b border-slate-100 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-lg font-extrabold text-[#141619]">
+                <h2 className="text-lg font-extrabold text-[#0F172A]">
                   {t(locale, "recentTransactions")}
                 </h2>
-                <p className="text-xs text-[#575C63] mt-0.5">
+                <p className="text-xs text-[#475569] mt-0.5">
                   Cliquez sur une opération pour consulter son détail complet ({filteredTxs.length} résultat{filteredTxs.length > 1 ? "s" : ""})
                 </p>
               </div>
@@ -226,7 +226,7 @@ export default function ClientDashboardPage() {
                     setTypeFilter("all");
                     setStatusFilter("all");
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#B4340F] hover:text-[#932809] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1D4ED8] hover:text-[#1E40AF] cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   Réinitialiser les filtres
@@ -247,12 +247,12 @@ export default function ClientDashboardPage() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Rechercher un bénéficiaire, une référence, une catégorie..."
                   aria-label="Rechercher une transaction"
-                  className="w-full rounded-xl border border-slate-200 bg-[#F8F8F6] focus:bg-white pl-10 pr-4 py-2 text-sm text-[#141619] placeholder:text-slate-400 transition-colors"
+                  className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] focus:bg-white pl-10 pr-4 py-2 text-sm text-[#0F172A] placeholder:text-slate-400 transition-colors"
                 />
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <div className="inline-flex rounded-xl bg-[#ECECE8] p-1 text-xs font-bold">
+                <div className="inline-flex rounded-xl bg-[#F1F5F9] p-1 text-xs font-bold">
                   {[
                     { id: "all", label: "Tous" },
                     { id: "in", label: "Entrées" },
@@ -265,8 +265,8 @@ export default function ClientDashboardPage() {
                       onClick={() => setTypeFilter(tab.id as typeof typeFilter)}
                       className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
                         typeFilter === tab.id
-                          ? "bg-[#141619] text-white shadow-2xs"
-                          : "text-[#575C63] hover:text-[#141619]"
+                          ? "bg-[#0F172A] text-white shadow-2xs"
+                          : "text-[#475569] hover:text-[#0F172A]"
                       }`}
                     >
                       {tab.label}
@@ -278,7 +278,7 @@ export default function ClientDashboardPage() {
                   aria-label="Filtrer par statut"
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#141619] cursor-pointer"
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#0F172A] cursor-pointer"
                 >
                   <option value="all">Tous les statuts</option>
                   <option value="pending">En attente</option>
@@ -291,10 +291,10 @@ export default function ClientDashboardPage() {
 
           {filteredTxs.length === 0 ? (
             <div className="px-6 py-12 text-center space-y-2">
-              <p className="text-sm font-bold text-[#141619]">
+              <p className="text-sm font-bold text-[#0F172A]">
                 Aucune opération ne correspond à vos filtres.
               </p>
-              <p className="text-xs text-[#575C63]">
+              <p className="text-xs text-[#475569]">
                 Essayez de modifier votre recherche ou de réinitialiser les filtres.
               </p>
             </div>
@@ -307,7 +307,7 @@ export default function ClientDashboardPage() {
                     key={tx.id}
                     type="button"
                     onClick={() => setSelectedTx(tx)}
-                    className="w-full text-left px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#F8F8F6] transition-colors cursor-pointer group"
+                    className="w-full text-left px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#F8FAFC] transition-colors cursor-pointer group"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <div
@@ -316,7 +316,7 @@ export default function ClientDashboardPage() {
                             ? "bg-indigo-50 text-indigo-700"
                             : isPositive
                             ? "bg-emerald-50 text-emerald-700"
-                            : "bg-orange-50 text-[#B4340F]"
+                            : "bg-orange-50 text-[#1D4ED8]"
                         }`}
                       >
                         {tx.type === "card_payment" ? (
@@ -328,10 +328,10 @@ export default function ClientDashboardPage() {
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-extrabold text-[#141619] truncate group-hover:text-[#B4340F] transition-colors">
+                        <p className="text-sm font-extrabold text-[#0F172A] truncate group-hover:text-[#1D4ED8] transition-colors">
                           {tx.counterparty}
                         </p>
-                        <p className="text-xs text-[#575C63] mt-0.5">
+                        <p className="text-xs text-[#475569] mt-0.5">
                           {tx.label} · {tx.date} ·{" "}
                           <span className="font-mono text-[11px]">{tx.reference}</span>
                         </p>
@@ -370,7 +370,7 @@ export default function ClientDashboardPage() {
                         {maskMoney(tx.amount, true)}
                       </span>
 
-                      <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#141619] hidden sm:block shrink-0" />
+                      <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#0F172A] hidden sm:block shrink-0" />
                     </div>
                   </button>
                 );

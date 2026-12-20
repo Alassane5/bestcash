@@ -16,24 +16,24 @@ function openPrintableDocument(title: string, bodyHtml: string) {
         margin: 0;
         padding: 36px;
         font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-        color: #0B2520;
+        color: #0F172A;
         background: #FFFFFF;
       }
       .doc {
         max-width: 720px;
         margin: 0 auto;
-        border: 1px solid #DFD8C8;
+        border: 1px solid #E2E8F0;
         border-radius: 10px;
         overflow: hidden;
       }
       .header {
-        background: #0B2520;
+        background: #0F172A;
         color: #FFFEFB;
         padding: 24px 28px;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        border-bottom: 4px solid #C59F46;
+        border-bottom: 4px solid #2563EB;
       }
       .brand {
         font-family: Georgia, serif;
@@ -41,11 +41,11 @@ function openPrintableDocument(title: string, bodyHtml: string) {
         font-weight: 700;
         letter-spacing: 2px;
       }
-      .brand span { color: #C59F46; }
+      .brand span { color: #2563EB; }
       .brand-sub {
         font-size: 9px;
         letter-spacing: 3px;
-        color: #DEC073;
+        color: #93C5FD;
         margin-top: 3px;
       }
       .doc-type {
@@ -53,7 +53,7 @@ function openPrintableDocument(title: string, bodyHtml: string) {
         font-size: 11px;
         text-transform: uppercase;
         letter-spacing: 1.5px;
-        color: #E8D59E;
+        color: #BFDBFE;
         font-weight: 700;
       }
       .content { padding: 28px; }
@@ -65,7 +65,7 @@ function openPrintableDocument(title: string, bodyHtml: string) {
       }
       .box {
         background: #F9F6EF;
-        border: 1px solid #DFD8C8;
+        border: 1px solid #E2E8F0;
         border-radius: 8px;
         padding: 12px 14px;
       }
@@ -80,13 +80,13 @@ function openPrintableDocument(title: string, bodyHtml: string) {
         margin-top: 4px;
         font-size: 14px;
         font-weight: 700;
-        color: #0B2520;
+        color: #0F172A;
         word-break: break-all;
       }
       .mono { font-family: Menlo, Consolas, monospace; }
       .footer {
-        background: #F5F1E8;
-        border-top: 1px solid #DFD8C8;
+        background: #F8FAFC;
+        border-top: 1px solid #E2E8F0;
         padding: 14px 28px;
         font-size: 11px;
         color: #54645F;
@@ -121,7 +121,7 @@ export function downloadRibPdf(account: BankAccount): boolean {
       <div class="header">
         <div>
           <div class="brand">BEST<span>CASH</span></div>
-          <div class="brand-sub">MAISON BANCAIRE</div>
+          <div class="brand-sub">BANQUE EN LIGNE</div>
         </div>
         <div class="doc-type">Relevé d'Identité Bancaire<br/>RIB / IBAN</div>
       </div>
@@ -131,8 +131,8 @@ export function downloadRibPdf(account: BankAccount): boolean {
           <div class="val" style="font-size:17px;">${account.fullName}</div>
           <div style="font-size:12px;color:#54645F;margin-top:4px;">${account.email} · ${account.phone} · ${account.nationality}</div>
         </div>
-        <div class="box" style="margin-bottom:14px;background:#0B2520;color:#FFFEFB;border-color:#C59F46;">
-          <div class="label" style="color:#DEC073;">IBAN (International Bank Account Number)</div>
+        <div class="box" style="margin-bottom:14px;background:#0F172A;color:#FFFEFB;border-color:#2563EB;">
+          <div class="label" style="color:#93C5FD;">IBAN (International Bank Account Number)</div>
           <div class="val mono" style="font-size:18px;letter-spacing:1.5px;color:#FFFEFB;">${account.iban}</div>
         </div>
         <div class="grid">
@@ -146,7 +146,7 @@ export function downloadRibPdf(account: BankAccount): boolean {
           </div>
           <div class="box">
             <div class="label">Domiciliation</div>
-            <div class="val">BestCash Maison Bancaire — Paris, France</div>
+            <div class="val">BestCash Banque en Ligne — Paris, France</div>
           </div>
           <div class="box">
             <div class="label">Devise du compte</div>
@@ -187,7 +187,7 @@ export function downloadTransactionReceiptPdf(
       <div class="header">
         <div>
           <div class="brand">BEST<span>CASH</span></div>
-          <div class="brand-sub">MAISON BANCAIRE</div>
+          <div class="brand-sub">BANQUE EN LIGNE</div>
         </div>
         <div class="doc-type">Avis d'opération<br/>${tx.reference}</div>
       </div>
@@ -195,7 +195,7 @@ export function downloadTransactionReceiptPdf(
         <div class="box" style="text-align:center;margin-bottom:18px;">
           <div class="label">${tx.label}</div>
           <div class="val mono" style="font-size:28px;margin-top:6px;color:${
-            tx.amount > 0 ? "#15803D" : "#0B2520"
+            tx.amount > 0 ? "#15803D" : "#0F172A"
           };">${formattedAmount}</div>
           <div style="margin-top:6px;font-size:12px;font-weight:700;color:#54645F;">Statut : ${statusLabel}</div>
         </div>
@@ -230,7 +230,7 @@ export function downloadTransactionReceiptPdf(
       </div>
       <div class="footer">
         <span>Référence : ${tx.reference}</span>
-        <span>BestCash Maison Bancaire — Document certifié</span>
+        <span>BestCash Banque en Ligne — Document certifié</span>
       </div>
     </div>
     `

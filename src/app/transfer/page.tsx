@@ -223,10 +223,10 @@ export default function TransferPage() {
     <AppShell mode="client">
       <div className="max-w-5xl mx-auto space-y-6">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#141619] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
             Transfert d&apos;argent
           </h1>
-          <p className="text-sm text-[#575C63] mt-1">
+          <p className="text-sm text-[#475569] mt-1">
             Saisissez manuellement les informations du bénéficiaire et confirmez votre virement avec validation sécurisée OTP.
           </p>
         </div>
@@ -234,19 +234,19 @@ export default function TransferPage() {
         {pendingOtp && !otpOpen && (
           <div
             role="status"
-            className="rounded-2xl border border-[#B8923A] bg-amber-50/70 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
+            className="rounded-2xl border border-[#2563EB]/40 bg-blue-50/60 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
           >
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#141619] text-[#DEC073] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-[#0F172A] text-[#93C5FD] flex items-center justify-center shrink-0">
                 <KeyRound className="w-4.5 h-4.5" />
               </div>
               <div className="text-xs space-y-0.5">
-                <p className="font-extrabold text-[#141619] text-sm">
+                <p className="font-extrabold text-[#0F172A] text-sm">
                   Code de validation en attente
                 </p>
-                <p className="text-[#575C63]">
+                <p className="text-[#475569]">
                   Virement vers{" "}
-                  <strong className="text-[#141619]">{pendingOtp.beneficiary.toUpperCase()}</strong>{" "}
+                  <strong className="text-[#0F172A]">{pendingOtp.beneficiary.toUpperCase()}</strong>{" "}
                   ({formatCurrency(parseFloat(pendingOtp.amount.replace(",", ".")) || 0, locale, cur)}).
                   Dès que votre conseiller vous a communiqué le code, saisissez-le sans en générer un nouveau.
                 </p>
@@ -256,16 +256,16 @@ export default function TransferPage() {
               <button
                 type="button"
                 onClick={clearPendingOtp}
-                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-[#575C63] hover:text-[#141619] cursor-pointer"
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-[#475569] hover:text-[#0F172A] cursor-pointer"
               >
                 Annuler
               </button>
               <button
                 type="button"
                 onClick={reopenPendingOtpModal}
-                className="bg-[#141619] hover:bg-[#2A2E33] text-white font-extrabold text-xs px-4 py-2 rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
+                className="bg-[#0F172A] hover:bg-[#1E293B] text-white font-extrabold text-xs px-4 py-2 rounded-xl inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <KeyRound className="w-3.5 h-3.5 text-[#DEC073]" />
+                <KeyRound className="w-3.5 h-3.5 text-[#93C5FD]" />
                 Saisir mon code OTP
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
@@ -305,7 +305,7 @@ export default function TransferPage() {
             )}
 
             <div>
-              <label htmlFor="tx-beneficiary" className="block text-sm font-bold text-[#141619] mb-1.5">
+              <label htmlFor="tx-beneficiary" className="block text-sm font-bold text-[#0F172A] mb-1.5">
                 Nom du bénéficiaire <span className="text-red-600">*</span>
               </label>
               <input
@@ -315,12 +315,12 @@ export default function TransferPage() {
                 value={beneficiary}
                 onChange={(e) => setBeneficiary(e.target.value)}
                 placeholder="Ex : SOCIÉTÉ DUPONT SARL"
-                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#141619]"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0F172A]"
               />
             </div>
 
             <div>
-              <label htmlFor="tx-iban" className="block text-sm font-bold text-[#141619] mb-1.5">
+              <label htmlFor="tx-iban" className="block text-sm font-bold text-[#0F172A] mb-1.5">
                 IBAN / Numéro de compte bénéficiaire <span className="text-red-600">*</span>
               </label>
               <input
@@ -331,13 +331,13 @@ export default function TransferPage() {
                 value={iban}
                 onChange={(e) => setIban(e.target.value.toUpperCase())}
                 placeholder="FR76 3000 6000 0112 3456 7890 189"
-                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-mono text-[#141619]"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-mono text-[#0F172A]"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="tx-amount" className="block text-sm font-bold text-[#141619] mb-1.5">
+                <label htmlFor="tx-amount" className="block text-sm font-bold text-[#0F172A] mb-1.5">
                   Montant ({cur}) <span className="text-red-600">*</span>
                 </label>
                 <input
@@ -350,11 +350,11 @@ export default function TransferPage() {
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="2500.00"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-mono font-bold text-[#141619]"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-mono font-bold text-[#0F172A]"
                 />
               </div>
               <div>
-                <label htmlFor="tx-ref" className="block text-sm font-bold text-[#141619] mb-1.5">
+                <label htmlFor="tx-ref" className="block text-sm font-bold text-[#0F172A] mb-1.5">
                   Motif / Référence
                 </label>
                 <input
@@ -363,7 +363,7 @@ export default function TransferPage() {
                   value={reference}
                   onChange={(e) => setReference(e.target.value)}
                   placeholder="Facture #2025-041"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#141619]"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0F172A]"
                 />
               </div>
             </div>
@@ -373,16 +373,16 @@ export default function TransferPage() {
                 <button
                   type="button"
                   onClick={reopenPendingOtpModal}
-                  className="rounded-xl border border-[#141619] bg-white hover:bg-[#F6F6F4] text-[#141619] font-extrabold text-sm px-5 py-3 inline-flex items-center gap-2 cursor-pointer"
+                  className="rounded-xl border border-[#0F172A] bg-white hover:bg-[#F8FAFC] text-[#0F172A] font-extrabold text-sm px-5 py-3 inline-flex items-center gap-2 cursor-pointer"
                 >
-                  <KeyRound className="w-4 h-4 text-[#B8923A]" />
+                  <KeyRound className="w-4 h-4 text-[#2563EB]" />
                   J&apos;ai déjà mon code
                 </button>
               )}
               <button
                 type="submit"
                 disabled={otpSending}
-                className="bg-orange-cta text-white font-extrabold text-sm px-6 py-3 rounded-xl shadow-md shadow-[#B4340F]/25 inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
+                className="bg-orange-cta text-white font-extrabold text-sm px-6 py-3 rounded-xl shadow-md shadow-[#1D4ED8]/25 inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <Send className="w-4 h-4" />
                 {otpSending ? "Génération du code..." : "Demander le code de validation"}
@@ -392,9 +392,9 @@ export default function TransferPage() {
           </form>
 
           {/* Live Summary Side Card */}
-          <aside className="rounded-2xl p-6 flex flex-col justify-between space-y-5 bg-navy-sidebar text-white border border-[#B8923A]/35 shadow-xl">
+          <aside className="rounded-2xl p-6 flex flex-col justify-between space-y-5 bg-navy-sidebar text-white border border-[#2563EB]/35 shadow-xl">
             <div className="space-y-4">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#DEC073]">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#93C5FD]">
                 Récapitulatif en direct
               </p>
               <div className="space-y-3 text-sm">
@@ -416,13 +416,13 @@ export default function TransferPage() {
                 </div>
                 <div className="flex justify-between items-center pb-2.5 border-b border-white/10">
                   <span className="text-slate-300">Montant du virement</span>
-                  <span className="font-mono font-bold text-[#B4340F]">
+                  <span className="font-mono font-bold text-[#1D4ED8]">
                     -{maskMoney(numericAmount)}
                   </span>
                 </div>
                 <div className="flex justify-between items-center pt-1">
                   <span className="text-slate-200 font-semibold">Solde estimé après</span>
-                  <span className="font-mono font-extrabold text-[#E8D59E]">
+                  <span className="font-mono font-extrabold text-[#BFDBFE]">
                     {maskMoney(Math.max(0, remaining))}
                   </span>
                 </div>
@@ -430,7 +430,7 @@ export default function TransferPage() {
             </div>
 
             <div className="rounded-xl bg-white/6 border border-white/10 p-3.5 text-xs text-slate-300 flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-[#DEC073] shrink-0 mt-0.5" />
+              <ShieldCheck className="w-4 h-4 text-[#93C5FD] shrink-0 mt-0.5" />
               <span>
                 Validation forte par code de sécurité 6 chiffres transmis par votre conseiller BestCash + contrôle conformité.
               </span>
@@ -448,7 +448,7 @@ export default function TransferPage() {
           aria-labelledby="otp-modal-title"
         >
           <div
-            className="fixed inset-0 bg-[#0E1012]/70 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#0F172A]/70 backdrop-blur-xs"
             onClick={() => setOtpOpen(false)}
           />
           <form
@@ -457,7 +457,7 @@ export default function TransferPage() {
           >
             <div className="bg-navy-sidebar text-white px-6 py-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <KeyRound className="w-4.5 h-4.5 text-[#DEC073]" />
+                <KeyRound className="w-4.5 h-4.5 text-[#93C5FD]" />
                 <h2 id="otp-modal-title" className="text-sm font-extrabold">
                   Code de validation (OTP)
                 </h2>
@@ -473,21 +473,21 @@ export default function TransferPage() {
             </div>
 
             <div className="p-6 space-y-4">
-              <div className="rounded-xl bg-[#F8F8F6] border border-slate-200 p-3.5 text-xs space-y-1">
-                <p className="text-[#575C63]">
-                  Bénéficiaire : <strong className="text-[#141619]">{beneficiary.toUpperCase()}</strong>
+              <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 p-3.5 text-xs space-y-1">
+                <p className="text-[#475569]">
+                  Bénéficiaire : <strong className="text-[#0F172A]">{beneficiary.toUpperCase()}</strong>
                 </p>
-                <p className="text-[#575C63]">
+                <p className="text-[#475569]">
                   Montant :{" "}
-                  <strong className="font-mono text-[#B4340F]">
+                  <strong className="font-mono text-[#1D4ED8]">
                     {formatCurrency(numericAmount, locale, cur)}
                   </strong>
                 </p>
               </div>
 
-              <div className="rounded-xl bg-amber-50/80 border border-amber-200/80 px-3.5 py-3 text-xs text-[#141619] space-y-1">
+              <div className="rounded-xl bg-blue-50/70 border border-blue-200/80 px-3.5 py-3 text-xs text-[#0F172A] space-y-1">
                 <p className="font-bold">Code généré pour votre conseiller BestCash</p>
-                <p className="text-[#575C63] leading-relaxed">
+                <p className="text-[#475569] leading-relaxed">
                   Un code de sécurité à 6 chiffres a été transmis à votre administrateur (valable 15 minutes).
                   Contactez votre conseiller pour obtenir ce code, puis saisissez-le ci-dessous.
                 </p>
@@ -495,14 +495,14 @@ export default function TransferPage() {
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label htmlFor="otp-input" className="block text-xs font-bold text-[#141619]">
+                  <label htmlFor="otp-input" className="block text-xs font-bold text-[#0F172A]">
                     Code de validation (6 chiffres)
                   </label>
                   <button
                     type="button"
                     disabled={otpSending}
                     onClick={requestTransferOtp}
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#B4340F] hover:text-[#932809] cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1D4ED8] hover:text-[#1E40AF] cursor-pointer disabled:opacity-50"
                   >
                     <RefreshCw className={`w-3 h-3 ${otpSending ? "animate-spin" : ""}`} />
                     Générer un nouveau code
@@ -518,7 +518,7 @@ export default function TransferPage() {
                   value={otpCode}
                   onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
                   placeholder="000000"
-                  className="w-full rounded-xl border border-slate-300 px-4 py-3 text-center font-mono text-xl font-extrabold tracking-[0.4em] text-[#141619]"
+                  className="w-full rounded-xl border border-slate-300 px-4 py-3 text-center font-mono text-xl font-extrabold tracking-[0.4em] text-[#0F172A]"
                 />
                 {otpError && (
                   <p className="mt-1.5 text-xs font-semibold text-red-600 flex items-center gap-1">
@@ -532,7 +532,7 @@ export default function TransferPage() {
                 <button
                   type="button"
                   onClick={() => setOtpOpen(false)}
-                  className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-[#141619] cursor-pointer"
+                  className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-bold text-[#0F172A] cursor-pointer"
                 >
                   Annuler
                 </button>

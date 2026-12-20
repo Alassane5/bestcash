@@ -1,37 +1,37 @@
 @import "tailwindcss";
 
 :root {
-  --ink-950: #0e1012;
-  --ink-900: #141619;
-  --ink-800: #22262b;
-  --ink-600: #575c63;
-  --brass-500: #b8923a;
-  --brass-200: #ebe4d3;
-  --accent-600: #b4340f;
-  --accent-700: #932809;
-  --paper-bg: #f6f6f4;
-  --paper-card: #ffffff;
-  --hairline: #e2e2dd;
+  --ink-950: #0f172a;
+  --ink-900: #1e293b;
+  --ink-800: #334155;
+  --ink-600: #475569;
+  --brand-600: #1d4ed8;
+  --brand-700: #1e40af;
+  --brand-100: #eff6ff;
+  --surface-bg: #f8fafc;
+  --surface-card: #ffffff;
+  --surface-muted: #f1f5f9;
+  --hairline: #e2e8f0;
 }
 
 @theme inline {
-  --color-background: var(--paper-bg);
-  --color-foreground: var(--ink-900);
-  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --color-background: var(--surface-bg);
+  --color-foreground: var(--ink-950);
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "SF Mono", Menlo, Consolas, ui-monospace, monospace;
 }
 
 body {
-  background-color: var(--paper-bg);
-  color: var(--ink-900);
+  background-color: var(--surface-bg);
+  color: var(--ink-950);
   -webkit-font-smoothing: antialiased;
 }
 
 h1,
 h2,
 .font-display {
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  letter-spacing: -0.025em;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 /* Tabular precision for financial figures */
@@ -41,43 +41,43 @@ th {
   font-variant-numeric: tabular-nums;
 }
 
-/* Architectural flat banking surfaces */
+/* Soft neutral top header surface (replaces old metallic gold) */
 .bg-gold-metallic {
-  background-color: #ebe4d3;
-  border-color: #d7ccb3 !important;
+  background-color: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0 !important;
 }
 
 .bg-navy-sidebar {
-  background-color: #141619;
+  background-color: #0f172a;
 }
 
 .bg-orange-cta {
-  background-color: #b4340f;
+  background-color: #1d4ed8;
 }
 
 .bg-orange-cta:hover {
-  background-color: #932809;
+  background-color: #1e40af;
 }
 
-/* Crisp flat panels — zero heavy shadows */
+/* Clean, human cards with subtle elevation */
 .card-fintech {
   background-color: #ffffff;
-  border: 1px solid #e2e2dd;
-  box-shadow: none;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
 }
 
-/* Sharp architectural radius override for crisp banking geometry */
+/* Natural, approachable border radii */
 .rounded-2xl {
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
 }
 
 .rounded-xl {
-  border-radius: 0.375rem;
+  border-radius: 0.5rem;
 }
 
 /* Accessible focus rings (WCAG 2.1 AA) */
 :focus-visible {
-  outline: 2px solid #141619;
+  outline: 2px solid #2563eb;
   outline-offset: 2px;
 }
 
@@ -85,12 +85,12 @@ th {
 input:user-invalid,
 select:user-invalid,
 textarea:user-invalid {
-  border-color: #b91c1c;
+  border-color: #dc2626;
   background-color: #fef2f2;
 }
 
 input:user-valid:not([type="checkbox"]):not([type="radio"]) {
-  border-color: #15803d;
+  border-color: #16a34a;
 }
 
 /* Visually hidden utility */
@@ -116,6 +116,6 @@ input:user-valid:not([type="checkbox"]):not([type="radio"]) {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(20, 22, 25, 0.2);
-  border-radius: 2px;
+  background: rgba(15, 23, 42, 0.18);
+  border-radius: 999px;
 }

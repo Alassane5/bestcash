@@ -60,7 +60,7 @@ export function TransactionDetailDrawer({
       aria-labelledby="tx-drawer-title"
     >
       <div
-        className="fixed inset-0 bg-[#0E1012]/60 backdrop-blur-xs"
+        className="fixed inset-0 bg-[#0F172A]/60 backdrop-blur-xs"
         onClick={onClose}
       />
 
@@ -69,7 +69,7 @@ export function TransactionDetailDrawer({
           {/* Top Navy Header */}
           <div className="bg-navy-sidebar text-white px-6 py-5 flex items-center justify-between">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#DEC073]">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#93C5FD]">
                 Détail de l&apos;opération
               </p>
               <h2 id="tx-drawer-title" className="text-base font-extrabold mt-0.5">
@@ -87,14 +87,14 @@ export function TransactionDetailDrawer({
           </div>
 
           {/* Amount Hero */}
-          <div className="px-6 py-6 bg-[#F8F8F6] border-b border-slate-200/80 text-center space-y-2.5">
+          <div className="px-6 py-6 bg-[#F8FAFC] border-b border-slate-200/80 text-center space-y-2.5">
             <div
               className={`w-12 h-12 rounded-2xl mx-auto flex items-center justify-center ${
                 transaction.type === "card_payment"
                   ? "bg-indigo-100 text-indigo-700"
                   : isPositive
                   ? "bg-emerald-100 text-emerald-700"
-                  : "bg-orange-100 text-[#B4340F]"
+                  : "bg-orange-100 text-[#1D4ED8]"
               }`}
             >
               {transaction.type === "card_payment" ? (
@@ -108,7 +108,7 @@ export function TransactionDetailDrawer({
 
             <p
               className={`font-mono text-3xl font-extrabold ${
-                isPositive ? "text-emerald-700" : "text-[#141619]"
+                isPositive ? "text-emerald-700" : "text-[#0F172A]"
               }`}
             >
               {hideBalances
@@ -170,11 +170,11 @@ export function TransactionDetailDrawer({
                 key={row.label}
                 className="flex items-start justify-between gap-4 py-2.5 border-b border-slate-100 last:border-0"
               >
-                <span className="text-xs font-semibold text-[#575C63] shrink-0">
+                <span className="text-xs font-semibold text-[#475569] shrink-0">
                   {row.label}
                 </span>
                 <span
-                  className={`text-xs sm:text-sm font-bold text-[#141619] text-right break-all ${
+                  className={`text-xs sm:text-sm font-bold text-[#0F172A] text-right break-all ${
                     row.mono ? "font-mono" : ""
                   }`}
                 >
@@ -199,7 +199,7 @@ export function TransactionDetailDrawer({
             <button
               type="button"
               onClick={copyRef}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-4 py-2.5 text-xs font-bold text-[#141619] cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-4 py-2.5 text-xs font-bold text-[#0F172A] cursor-pointer"
             >
               <Copy className="w-3.5 h-3.5" />
               Copier référence
@@ -207,14 +207,14 @@ export function TransactionDetailDrawer({
             <Link
               href="/support"
               onClick={onClose}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#141619] hover:bg-[#22262B] px-4 py-2.5 text-xs font-bold text-white"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] px-4 py-2.5 text-xs font-bold text-white"
             >
-              <Headphones className="w-3.5 h-3.5 text-[#DEC073]" />
+              <Headphones className="w-3.5 h-3.5 text-[#93C5FD]" />
               Signaler / Aide
             </Link>
           </div>
-          <p className="text-[11px] text-[#575C63] flex items-center justify-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#B8923A]" />
+          <p className="text-[11px] text-[#475569] flex items-center justify-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#2563EB]" />
             Opération protégée par BestCash SSL/TLS
           </p>
         </div>
