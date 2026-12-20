@@ -38,16 +38,16 @@ export function BalanceChart({
         <AreaChart data={data} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="bestcashBalanceFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0F172A" stopOpacity={0.12} />
-              <stop offset="100%" stopColor="#0F172A" stopOpacity={0.0} />
+              <stop offset="0%" stopColor="#111827" stopOpacity={0.12} />
+              <stop offset="100%" stopColor="#111827" stopOpacity={0.0} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="2 2" vertical={false} stroke="#E2E8F0" />
+          <CartesianGrid strokeDasharray="2 2" vertical={false} stroke="#E5E7EB" />
           <XAxis
             dataKey="date"
             axisLine={false}
             tickLine={false}
-            tick={{ fill: "#475569", fontSize: 11.5, fontWeight: 500 }}
+            tick={{ fill: "#6B7280", fontSize: 11.5, fontWeight: 500 }}
             dy={8}
           />
           <YAxis
@@ -55,28 +55,28 @@ export function BalanceChart({
             axisLine={false}
             tickLine={false}
             width={62}
-            tick={{ fill: "#475569", fontSize: 11.5 }}
+            tick={{ fill: "#6B7280", fontSize: 11.5 }}
             tickFormatter={(v: number) => `${Math.round(v / 1000)}k ${currency}`}
           />
           <Tooltip
             contentStyle={{
-              backgroundColor: "#0F172A",
-              border: "1px solid #2563EB",
+              backgroundColor: "#111827",
+              border: "1px solid #F58220",
               borderRadius: "4px",
               color: "#FFFFFF",
               fontSize: "12.5px",
             }}
-            labelStyle={{ color: "#93C5FD", fontWeight: 700, marginBottom: "4px" }}
+            labelStyle={{ color: "#F59E0B", fontWeight: 700, marginBottom: "4px" }}
             formatter={(value) => [formatCurrency(Number(value), locale, currency), "Solde"]}
           />
           <Area
             type="monotone"
             dataKey="balance"
-            stroke="#0F172A"
+            stroke="#111827"
             strokeWidth={2}
             fill="url(#bestcashBalanceFill)"
-            dot={{ r: 3, fill: "#FFFFFF", stroke: "#0F172A", strokeWidth: 2 }}
-            activeDot={{ r: 5, fill: "#1D4ED8", stroke: "#FFFFFF", strokeWidth: 2 }}
+            dot={{ r: 3, fill: "#FFFFFF", stroke: "#111827", strokeWidth: 2 }}
+            activeDot={{ r: 5, fill: "#F58220", stroke: "#FFFFFF", strokeWidth: 2 }}
           />
         </AreaChart>
       </ResponsiveContainer>

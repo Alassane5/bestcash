@@ -87,13 +87,13 @@ export function LanguageSelector({
               variant === "pills"
                 ? `px-2.5 py-1.5 text-xs font-semibold border ${
                     active
-                      ? "bg-[#0F172A] text-white border-[#0F172A] shadow-sm"
-                      : "bg-white/90 text-[#0F172A] border-[#0F172A]/15 hover:border-[#2563EB]"
+                      ? "bg-[#111827] text-white border-[#111827] shadow-sm"
+                      : "bg-white/90 text-[#111827] border-[#111827]/15 hover:border-[#F58220]"
                   }`
                 : `p-1.5 border ${
                     active
-                      ? "border-[#1D4ED8] bg-[#1D4ED8]/10 ring-1 ring-[#1D4ED8]/40 scale-105"
-                      : "border-slate-200 bg-white hover:border-[#2563EB]"
+                      ? "border-[#F58220] bg-[#F58220]/10 ring-1 ring-[#F58220]/40 scale-105"
+                      : "border-slate-200 bg-white hover:border-[#F58220]"
                   }`
             }`}
           >

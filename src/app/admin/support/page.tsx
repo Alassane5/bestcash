@@ -40,10 +40,10 @@ export default function AdminSupportPage() {
       <div className="max-w-5xl mx-auto space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight">
+            <h1 className="text-2xl font-bold text-[#111827] tracking-tight">
               Messages clients
             </h1>
-            <p className="text-sm text-[#475569] mt-1">
+            <p className="text-sm text-[#6B7280] mt-1">
               Consultez les demandes envoyées depuis l&apos;espace client et répondez directement.
             </p>
           </div>
@@ -60,8 +60,8 @@ export default function AdminSupportPage() {
                 onClick={() => setFilter(tab.id as typeof filter)}
                 className={`px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${
                   filter === tab.id
-                    ? "bg-[#0F172A] text-white"
-                    : "text-[#475569] hover:text-[#0F172A]"
+                    ? "bg-[#111827] text-white"
+                    : "text-[#6B7280] hover:text-[#111827]"
                 }`}
               >
                 {tab.label}
@@ -72,9 +72,9 @@ export default function AdminSupportPage() {
 
         {filtered.length === 0 ? (
           <div className="card-fintech rounded-2xl py-14 px-6 text-center space-y-2">
-            <MessageSquare className="w-10 h-10 text-[#2563EB] mx-auto" />
-            <p className="text-sm font-bold text-[#0F172A]">Aucun message dans cette vue.</p>
-            <p className="text-xs text-[#475569]">
+            <MessageSquare className="w-10 h-10 text-[#F58220] mx-auto" />
+            <p className="text-sm font-bold text-[#111827]">Aucun message dans cette vue.</p>
+            <p className="text-xs text-[#6B7280]">
               Les messages envoyés par les clients depuis « Nous joindre » apparaîtront ici.
             </p>
           </div>
@@ -84,11 +84,11 @@ export default function AdminSupportPage() {
               const owner = accountMap.get(msg.accountId);
               return (
                 <article key={msg.id} className="card-fintech rounded-2xl p-6 space-y-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[#E2E8F0]/70">
+                  <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[#E5E7EB]/70">
                     <div>
-                      <p className="text-sm font-extrabold text-[#0F172A]">{msg.subject}</p>
-                      <p className="text-xs text-[#475569] mt-0.5">
-                        De <strong className="text-[#0F172A]">{owner?.fullName ?? msg.accountId}</strong>{" "}
+                      <p className="text-sm font-extrabold text-[#111827]">{msg.subject}</p>
+                      <p className="text-xs text-[#6B7280] mt-0.5">
+                        De <strong className="text-[#111827]">{owner?.fullName ?? msg.accountId}</strong>{" "}
                         {owner ? `(${owner.accountNumber} · ${owner.email})` : ""} ·{" "}
                         {msg.createdAt.slice(0, 10)}
                       </p>
@@ -114,13 +114,13 @@ export default function AdminSupportPage() {
                     </span>
                   </div>
 
-                  <p className="text-sm text-[#0F172A] leading-relaxed bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4">
+                  <p className="text-sm text-[#111827] leading-relaxed bg-[#F9FAFB] border border-[#E5E7EB] rounded-xl p-4">
                     {msg.message}
                   </p>
 
                   {msg.reply ? (
-                    <div className="rounded-xl bg-[#0F172A] text-[#FFFFFF] p-4 space-y-1">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#93C5FD]">
+                    <div className="rounded-xl bg-[#111827] text-[#FFFFFF] p-4 space-y-1">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#F59E0B]">
                         Réponse envoyée {msg.repliedAt ? `le ${msg.repliedAt}` : ""}
                       </p>
                       <p className="text-sm leading-relaxed">{msg.reply}</p>
@@ -134,7 +134,7 @@ export default function AdminSupportPage() {
                           setReplyDrafts((prev) => ({ ...prev, [msg.id]: e.target.value }))
                         }
                         placeholder="Rédigez votre réponse au client..."
-                        className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#0F172A]"
+                        className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#111827]"
                       />
                       <button
                         type="button"

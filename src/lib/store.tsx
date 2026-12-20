@@ -628,20 +628,20 @@ export function BestCashProvider({ children }: { children: React.ReactNode }) {
             role="status"
             className={`pointer-events-auto flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-medium shadow-lg border backdrop-blur-md transition-all ${
               toast.type === "success"
-                ? "bg-[#0F172A] text-white border-[#2563EB]/50"
+                ? "bg-[#111827] text-white border-[#F58220]/50"
                 : toast.type === "error"
                 ? "bg-red-700 text-white border-red-400/50"
-                : "bg-white text-[#0F172A] border-[#0F172A]/15"
+                : "bg-white text-[#111827] border-[#111827]/15"
             }`}
           >
             <span className="flex items-center gap-2.5">
               <span
                 className={`h-2 w-2 rounded-full shrink-0 ${
                   toast.type === "success"
-                    ? "bg-[#93C5FD]"
+                    ? "bg-[#F59E0B]"
                     : toast.type === "error"
                     ? "bg-red-200"
-                    : "bg-[#1D4ED8]"
+                    : "bg-[#F58220]"
                 }`}
               />
               {toast.text}

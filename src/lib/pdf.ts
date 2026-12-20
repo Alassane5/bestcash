@@ -16,24 +16,24 @@ function openPrintableDocument(title: string, bodyHtml: string) {
         margin: 0;
         padding: 36px;
         font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-        color: #0F172A;
+        color: #111827;
         background: #FFFFFF;
       }
       .doc {
         max-width: 720px;
         margin: 0 auto;
-        border: 1px solid #E2E8F0;
+        border: 1px solid #E5E7EB;
         border-radius: 10px;
         overflow: hidden;
       }
       .header {
-        background: #0F172A;
+        background: #111827;
         color: #FFFEFB;
         padding: 24px 28px;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        border-bottom: 4px solid #2563EB;
+        border-bottom: 4px solid #F58220;
       }
       .brand {
         font-family: Georgia, serif;
@@ -41,11 +41,11 @@ function openPrintableDocument(title: string, bodyHtml: string) {
         font-weight: 700;
         letter-spacing: 2px;
       }
-      .brand span { color: #2563EB; }
+      .brand span { color: #F58220; }
       .brand-sub {
         font-size: 9px;
         letter-spacing: 3px;
-        color: #93C5FD;
+        color: #F59E0B;
         margin-top: 3px;
       }
       .doc-type {
@@ -53,7 +53,7 @@ function openPrintableDocument(title: string, bodyHtml: string) {
         font-size: 11px;
         text-transform: uppercase;
         letter-spacing: 1.5px;
-        color: #BFDBFE;
+        color: #FCD34D;
         font-weight: 700;
       }
       .content { padding: 28px; }
@@ -65,7 +65,7 @@ function openPrintableDocument(title: string, bodyHtml: string) {
       }
       .box {
         background: #F9F6EF;
-        border: 1px solid #E2E8F0;
+        border: 1px solid #E5E7EB;
         border-radius: 8px;
         padding: 12px 14px;
       }
@@ -80,13 +80,13 @@ function openPrintableDocument(title: string, bodyHtml: string) {
         margin-top: 4px;
         font-size: 14px;
         font-weight: 700;
-        color: #0F172A;
+        color: #111827;
         word-break: break-all;
       }
       .mono { font-family: Menlo, Consolas, monospace; }
       .footer {
-        background: #F8FAFC;
-        border-top: 1px solid #E2E8F0;
+        background: #F9FAFB;
+        border-top: 1px solid #E5E7EB;
         padding: 14px 28px;
         font-size: 11px;
         color: #54645F;
@@ -131,8 +131,8 @@ export function downloadRibPdf(account: BankAccount): boolean {
           <div class="val" style="font-size:17px;">${account.fullName}</div>
           <div style="font-size:12px;color:#54645F;margin-top:4px;">${account.email} · ${account.phone} · ${account.nationality}</div>
         </div>
-        <div class="box" style="margin-bottom:14px;background:#0F172A;color:#FFFEFB;border-color:#2563EB;">
-          <div class="label" style="color:#93C5FD;">IBAN (International Bank Account Number)</div>
+        <div class="box" style="margin-bottom:14px;background:#111827;color:#FFFEFB;border-color:#F58220;">
+          <div class="label" style="color:#F59E0B;">IBAN (International Bank Account Number)</div>
           <div class="val mono" style="font-size:18px;letter-spacing:1.5px;color:#FFFEFB;">${account.iban}</div>
         </div>
         <div class="grid">
@@ -195,7 +195,7 @@ export function downloadTransactionReceiptPdf(
         <div class="box" style="text-align:center;margin-bottom:18px;">
           <div class="label">${tx.label}</div>
           <div class="val mono" style="font-size:28px;margin-top:6px;color:${
-            tx.amount > 0 ? "#15803D" : "#0F172A"
+            tx.amount > 0 ? "#15803D" : "#111827"
           };">${formattedAmount}</div>
           <div style="margin-top:6px;font-size:12px;font-weight:700;color:#54645F;">Statut : ${statusLabel}</div>
         </div>

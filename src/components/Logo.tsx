@@ -24,21 +24,21 @@ export function BestCashLogo({
     <div className="inline-flex items-center select-none">
       <div className="flex flex-col leading-none">
         <span
-          className={`font-display ${titleClass} font-extrabold tracking-tight ${
-            variant === "light" ? "text-white" : "text-[#0F172A]"
+          className={`font-display ${titleClass} font-black tracking-tight ${
+            variant === "light" ? "text-white" : "text-[#111827]"
           }`}
         >
-          BEST<span className={variant === "light" ? "text-[#60A5FA]" : "text-[#1D4ED8]"}>CASH</span>
+          BEST<span className={variant === "light" ? "text-[#F59E0B]" : "text-[#F58220]"}>CASH</span>
         </span>
         {showSubtitle && (
           <span
-            className={`text-[10px] font-medium tracking-[0.18em] mt-1 whitespace-nowrap ${
+            className={`text-[9.5px] font-semibold tracking-[0.16em] mt-1 whitespace-nowrap ${
               size === "sm" ? "hidden sm:block" : ""
             } ${
-              variant === "light" ? "text-slate-300" : "text-slate-500"
+              variant === "light" ? "text-white/80" : "text-[#6B7280]"
             }`}
           >
-            BANQUE EN LIGNE
+            CARTES VISA PRÉPAYÉES
           </span>
         )}
       </div>
