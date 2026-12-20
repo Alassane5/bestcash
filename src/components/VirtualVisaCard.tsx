@@ -40,15 +40,28 @@ export function VirtualVisaCard() {
 
   return (
     <div className="flex flex-col gap-3">
-      {/* 3D Flip Container */}
+      {/* 3D Flip Container — Safari/iOS WebKit safe */}
       <div className="relative h-[220px] w-full [perspective:1200px]">
         <div
-          className={`relative h-full w-full transition-transform duration-700 [transform-style:preserve-3d] ${
-            flipped ? "[transform:rotateY(180deg)]" : ""
-          }`}
+          style={{
+            transformStyle: "preserve-3d",
+            WebkitTransformStyle: "preserve-3d",
+            transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
+          }}
+          className="relative h-full w-full transition-transform duration-500"
         >
           {/* RECTO — inspired by Carte Agbonnon (bestcash.me) */}
-          <div className="absolute inset-0 rounded-xl p-5 sm:p-6 bg-gradient-to-br from-[#111827] via-[#18181B] to-[#0A0A0A] text-white border border-[#F59E0B]/50 shadow-md flex flex-col justify-between overflow-hidden [backface-visibility:hidden]">
+          <div
+            style={{
+              backfaceVisibility: "hidden",
+              WebkitBackfaceVisibility: "hidden",
+              transform: "rotateY(0deg) translateZ(1px)",
+            }}
+            aria-hidden={flipped}
+            className={`absolute inset-0 rounded-xl p-5 sm:p-6 bg-gradient-to-br from-[#111827] via-[#18181B] to-[#0A0A0A] text-white border border-[#F59E0B]/50 shadow-md flex flex-col justify-between overflow-hidden transition-opacity duration-200 ${
+              flipped ? "opacity-0 pointer-events-none" : "opacity-100"
+            }`}
+          >
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#F59E0B]">
@@ -86,7 +99,17 @@ export function VirtualVisaCard() {
           </div>
 
           {/* VERSO */}
-          <div className="absolute inset-0 rounded-xl bg-[#111827] text-white border border-[#F59E0B]/50 shadow-md flex flex-col justify-between overflow-hidden [backface-visibility:hidden] [transform:rotateY(180deg)]">
+          <div
+            style={{
+              backfaceVisibility: "hidden",
+              WebkitBackfaceVisibility: "hidden",
+              transform: "rotateY(180deg) translateZ(1px)",
+            }}
+            aria-hidden={!flipped}
+            className={`absolute inset-0 rounded-xl bg-[#111827] text-white border border-[#F59E0B]/50 shadow-md flex flex-col justify-between overflow-hidden transition-opacity duration-200 ${
+              flipped ? "opacity-100" : "opacity-0 pointer-events-none"
+            }`}
+          >
             <div className="mt-5 h-10 w-full bg-black border-y border-white/10" />
 
             <div className="px-5 sm:px-6 space-y-3">
