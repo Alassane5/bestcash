@@ -7,7 +7,6 @@ import {
   ArrowDownLeft,
   CreditCard,
   Search,
-  Download,
   Clock,
   CheckCircle2,
   XCircle,
@@ -187,32 +186,6 @@ export default function ClientTransfersHistoryPage() {
     return `${signed && v > 0 ? "+" : ""}${formatCurrency(v, locale, cur)}`;
   };
 
-  const exportCsv = () => {
-    const header = ["Date", "Référence", "Type", "Contrepartie", "IBAN", "Montant (EUR)", "Statut"];
-    const rows = filtered.map((tx) =>
-      [
-        tx.date,
-        tx.reference,
-        tx.label,
-        tx.counterparty,
-        tx.counterpartyIban ?? "",
-        tx.amount.toFixed(2),
-        tx.status,
-      ]
-        .map((cell) => `"${String(cell).replace(/"/g, '""')}"`)
-        .join(",")
-    );
-    const csv = [header.join(","), ...rows].join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `bestcash-virements-${activeAccount.cardLast4}-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    notify(`Relevé CSV téléchargé (${filtered.length} opérations).`, "success");
-  };
-
   const hasFilters =
     query.trim() !== "" || directionFilter !== "all" || statusFilter !== "all";
 
@@ -235,14 +208,6 @@ export default function ClientTransfersHistoryPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={exportCsv}
-              className="rounded-xl border border-slate-200 bg-white hover:border-[#F58220] text-[#111827] text-xs font-bold px-3.5 py-2.5 shadow-2xs inline-flex items-center gap-2 cursor-pointer"
-            >
-              <Download className="w-4 h-4 text-[#F58220]" />
-              Exporter CSV
-            </button>
             <Link
               href="/transfer"
               className="bg-orange-cta text-white text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl shadow-md shadow-[#F58220]/25 inline-flex items-center gap-2"

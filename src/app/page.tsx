@@ -12,21 +12,18 @@ import {
   Send,
   SlidersHorizontal,
   TrendingUp,
-  Calendar,
   Search,
   ChevronRight,
   RotateCcw,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
-import { BalanceChart } from "@/components/BalanceChart";
 import { VirtualVisaCard } from "@/components/VirtualVisaCard";
 import { TransactionDetailDrawer } from "@/components/TransactionDetailDrawer";
-import { useBestCash, type PeriodKey, type Transaction } from "@/lib/store";
+import { useBestCash, type Transaction } from "@/lib/store";
 import { t, formatCurrency } from "@/lib/i18n";
 
 export default function ClientDashboardPage() {
-  const { locale, hideBalances, activeAccount, transactions, getBalanceSeries } = useBestCash();
-  const [period, setPeriod] = useState<PeriodKey>("30d");
+  const { locale, hideBalances, activeAccount, transactions } = useBestCash();
   const [searchQuery, setSearchQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<"all" | "in" | "out" | "card">("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "pending" | "approved" | "rejected">("all");
@@ -60,7 +57,6 @@ export default function ClientDashboardPage() {
     .filter((tx) => tx.amount < 0 && tx.status !== "rejected")
     .reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
 
-  const chartData = getBalanceSeries(activeAccount.id, period);
   const cur = activeAccount.currency || "EUR";
   const maskMoney = (value: number, signed = false) => {
     if (hideBalances) return "••• •••,••";
@@ -169,42 +165,6 @@ export default function ClientDashboardPage() {
             <VirtualVisaCard />
           </section>
         </div>
-
-        {/* Balance History Chart + Period Selector */}
-        <section className="card-fintech rounded-2xl p-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
-            <div>
-              <h2 className="text-lg font-extrabold text-[#111827]">
-                {t(locale, "balanceHistory")}
-              </h2>
-              <p className="text-xs text-[#6B7280] mt-0.5">
-                {t(locale, "selectPeriod")}
-              </p>
-            </div>
-
-            <div className="inline-flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-[#F58220]" aria-hidden="true" />
-              <label htmlFor="period-select" className="sr-only">
-                Période
-              </label>
-              <select
-                id="period-select"
-                value={period}
-                onChange={(e) => setPeriod(e.target.value as PeriodKey)}
-                className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-[#111827] cursor-pointer hover:border-[#F58220] transition-colors"
-              >
-                <option value="7d">{t(locale, "period7d")}</option>
-                <option value="30d">{t(locale, "period30d")}</option>
-                <option value="90d">{t(locale, "period90d")}</option>
-                <option value="1y">{t(locale, "period1y")}</option>
-              </select>
-            </div>
-          </div>
-
-          <div className={hideBalances ? "blur-sm select-none pointer-events-none transition-all" : "transition-all"}>
-            <BalanceChart data={chartData} locale={locale} currency={cur} height={240} />
-          </div>
-        </section>
 
         {/* Recent Transactions with Search, Filters & Detail Drawer */}
         <section className="card-fintech rounded-2xl overflow-hidden">
