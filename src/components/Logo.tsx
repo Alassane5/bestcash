@@ -37,7 +37,7 @@ export function BestCashLogo({
             variant === "light" ? "text-white" : "text-[#111827]"
           }`}
         >
-          BEST<span className={variant === "light" ? "text-[#F59E0B]" : "text-[#F58220]"}>CASH</span>
+          BESTCASH
         </span>
         {showSubtitle && (
           <span
