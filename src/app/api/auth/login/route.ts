@@ -4,9 +4,14 @@ import { verifySecret, setSessionCookie } from "@/lib/auth";
 
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as { identifier?: string; password?: string };
+    const body = (await req.json()) as {
+      identifier?: string;
+      password?: string;
+      portal?: "CLIENT" | "ADMIN";
+    };
     const identifier = body.identifier?.trim();
     const password = body.password;
+    const portal = body.portal;
 
     if (!identifier || !password) {
       return NextResponse.json(
@@ -35,9 +40,23 @@ export async function POST(req: Request) {
       );
     }
 
+    const accountRole = account.role === "ADMIN" ? "ADMIN" : "CLIENT";
+    if (portal === "ADMIN" && accountRole !== "ADMIN") {
+      return NextResponse.json(
+        { error: "Accès réservé aux administrateurs BestCash." },
+        { status: 403 }
+      );
+    }
+    if (portal === "CLIENT" && accountRole === "ADMIN") {
+      return NextResponse.json(
+        { error: "Identifiant ou mot de passe incorrect." },
+        { status: 401 }
+      );
+    }
+
     await setSessionCookie({
       accountId: account.id,
-      role: account.role === "ADMIN" ? "ADMIN" : "CLIENT",
+      role: accountRole,
       username: account.username,
     });
 

@@ -32,10 +32,10 @@ export default function LoginPage() {
       return;
     }
     setSubmitting(true);
-    const result = await login(identifier.trim(), password);
+    const result = await login(identifier.trim(), password, "CLIENT");
     setSubmitting(false);
     if (result.ok) {
-      window.location.assign(result.role === "ADMIN" ? "/admin" : "/");
+      window.location.assign("/");
     }
   };
 

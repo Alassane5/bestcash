@@ -52,6 +52,7 @@ export async function middleware(request: NextRequest) {
     pathname === "/favicon.ico" ||
     pathname === "/bestcash-logo.png" ||
     pathname === "/login" ||
+    pathname === "/admin/login" ||
     pathname === "/register" ||
     pathname === "/support"
   ) {
@@ -67,8 +68,8 @@ export async function middleware(request: NextRequest) {
   const session = await verifySessionEdge(token);
 
   if (!session) {
-    const loginUrl = new URL("/login", request.url);
-    return NextResponse.redirect(loginUrl);
+    const loginPath = pathname.startsWith("/admin") ? "/admin/login" : "/login";
+    return NextResponse.redirect(new URL(loginPath, request.url));
   }
 
   // Strict role separation: CLIENT cannot access /admin/*

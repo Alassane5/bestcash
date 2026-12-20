@@ -65,7 +65,7 @@ export function AppShell({ children, mode = "client" }: AppShellProps) {
 
   const handleLogout = async () => {
     await logout();
-    router.push("/login");
+    window.location.assign(mode === "admin" ? "/admin/login" : "/login");
   };
 
   useEffect(() => {

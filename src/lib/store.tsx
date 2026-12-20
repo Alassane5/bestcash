@@ -143,7 +143,11 @@ interface BestCashContextValue {
   dismissToast: (id: string) => void;
   notify: (text: string, type?: ToastMessage["type"]) => void;
   refresh: () => Promise<void>;
-  login: (identifier: string, password: string) => Promise<{ ok: boolean; role?: string; error?: string }>;
+  login: (
+    identifier: string,
+    password: string,
+    portal?: "CLIENT" | "ADMIN"
+  ) => Promise<{ ok: boolean; role?: string; error?: string }>;
   logout: () => Promise<void>;
   createAccount: (data: {
     fullName: string;
@@ -292,12 +296,12 @@ export function BestCashProvider({ children }: { children: React.ReactNode }) {
   const unreadNotifications = notifications.filter((n) => !n.read).length;
 
   const login = useCallback(
-    async (identifier: string, password: string) => {
+    async (identifier: string, password: string, portal?: "CLIENT" | "ADMIN") => {
       try {
         const res = await fetch("/api/auth/login", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ identifier, password }),
+          body: JSON.stringify({ identifier, password, portal }),
         });
         const data = await res.json();
         if (!res.ok) {
