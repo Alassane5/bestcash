@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   User,
   Lock,
@@ -19,7 +18,6 @@ import { useBestCash } from "@/lib/store";
 import { t } from "@/lib/i18n";
 
 export default function LoginPage() {
-  const router = useRouter();
   const { locale, login, notify } = useBestCash();
   const [identifier, setIdentifier] = useState("mikell.anderson");
   const [password, setPassword] = useState("BestCash2025!");
@@ -37,7 +35,7 @@ export default function LoginPage() {
     const result = await login(identifier.trim(), password);
     setSubmitting(false);
     if (result.ok) {
-      router.push(result.role === "ADMIN" ? "/admin" : "/");
+      window.location.assign(result.role === "ADMIN" ? "/admin" : "/");
     }
   };
 
@@ -191,6 +189,7 @@ export default function LoginPage() {
             <div className="mt-5 flex flex-col items-center gap-2.5 text-sm">
               <Link
                 href="/support"
+                prefetch={false}
                 className="font-bold text-[#F58220] hover:text-[#E06D0B] text-xs inline-flex items-center gap-1"
               >
                 {t(locale, "orderCard")}
