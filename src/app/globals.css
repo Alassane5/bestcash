@@ -40,10 +40,10 @@ th {
   font-variant-numeric: tabular-nums;
 }
 
-/* Warm cream top bar surface (bestcash.me header bar) */
+/* Clean white sub-header surface */
 .bg-gold-metallic {
-  background-color: #fffbf5;
-  border-bottom: 1px solid #f3e8d2 !important;
+  background-color: #ffffff;
+  border-color: #e5e7eb !important;
 }
 
 /* Charcoal dark surface (bestcash.me footer & dark panels) */

@@ -246,8 +246,8 @@ export function AppShell({ children, mode = "client" }: AppShellProps) {
           </div>
         </div>
 
-        {/* Metallic Gold Account Identity Banner — compact 1-line on mobile */}
-        <div className="bg-gold-metallic border-t border-[#9C6F1A]/30 border-b border-[#9C6F1A]/40">
+        {/* Account Identity Banner — clean white */}
+        <div className="bg-white border-t border-[#E5E7EB] border-b border-[#E5E7EB]">
           <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 py-1.5 sm:py-2 flex items-center justify-between gap-2 text-[#111827]">
             {/* Left: Desktop full details, Mobile compact */}
             <div className="flex items-center gap-2 min-w-0 text-xs sm:text-sm">
