@@ -19,8 +19,8 @@ import { t } from "@/lib/i18n";
 
 export default function LoginPage() {
   const { locale, login, notify } = useBestCash();
-  const [identifier, setIdentifier] = useState("mikell.anderson");
-  const [password, setPassword] = useState("BestCash2025!");
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [forgotSent, setForgotSent] = useState(false);
